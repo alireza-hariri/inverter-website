@@ -83,6 +83,9 @@ class ArticleListView(PublicContentMixin, generics.ListAPIView):
             if article_type not in valid_types:
                 raise ValidationError({"article_type": f"Must be one of: {', '.join(sorted(valid_types))}."})
             qs = qs.filter(article_type=article_type)
+        brand = self.request.query_params.get("brand")
+        if brand:
+            qs = qs.filter(brands__slug=brand)
         search = self.request.query_params.get("search")
         if search:
             qs = qs.filter(
@@ -90,7 +93,7 @@ class ArticleListView(PublicContentMixin, generics.ListAPIView):
                 | Q(excerpt_fa__icontains=search) | Q(excerpt_en__icontains=search)
                 | Q(body_fa__icontains=search) | Q(body_en__icontains=search)
             )
-        return qs.order_by("-published_at", "-updated_at")
+        return qs.distinct().order_by("-published_at", "-updated_at")
 
 
 class ArticleDetailView(PublicContentMixin, generics.RetrieveAPIView):

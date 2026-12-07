@@ -119,6 +119,7 @@ PAGE_CHOICES = (
     ("services", "Services list"),
     ("brands", "Brands list"),
     ("articles", "Articles / blog list"),
+    ("error-codes", "Inverter fault-code guides"),
     ("about", "About us"),
     ("contact", "Contact"),
 )

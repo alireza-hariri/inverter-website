@@ -10,6 +10,7 @@ export default function SiteHeader({ lang, phone, mobile }: { lang: Lang; phone?
     { href: path(lang, "services"), label: t("services", lang) },
     { href: path(lang, "brands"), label: t("brands", lang) },
     { href: path(lang, "articles"), label: t("articles", lang) },
+    { href: path(lang, "error-codes"), label: t("errorCodes", lang) },
     { href: path(lang, "about"), label: t("about", lang) },
     { href: path(lang, "contact"), label: t("contact", lang) },
   ];

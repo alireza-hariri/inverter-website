@@ -205,9 +205,9 @@ export const getBrand = cache((lang: Lang, slug: string) => {
   }, { query: { language: lang } });
 });
 
-export function getArticles(lang: Lang, q?: string, page = 1, articleType?: ArticleType) {
+export function getArticles(lang: Lang, q?: string, page = 1, articleType?: ArticleType, brand?: string) {
   return apiRequest("/articles/", asPage(asArticleItem), {
-    query: { language: lang, search: q ?? undefined, article_type: articleType, page, page_size: 9 },
+    query: { language: lang, search: q ?? undefined, article_type: articleType, brand: brand ?? undefined, page, page_size: 9 },
   });
 }
 

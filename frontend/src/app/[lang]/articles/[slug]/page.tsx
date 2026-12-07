@@ -33,7 +33,10 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   const fa = l === "fa";
   const [a, settings] = await Promise.all([getArticle(l, slug).catch(nullIfNotFound), getSeoSettings(l).catch(() => null)]);
   if (!a) notFound();
-  const crumbs = [{ label: t("home", l), href: path(l) }, { label: t("articles", l), href: path(l, "articles") }, { label: a.title }];
+  const faultCodeGuide = a.article_type === "brand_specific";
+  const parentLabel = faultCodeGuide ? t("errorCodes", l) : t("articles", l);
+  const parentHref = faultCodeGuide ? path(l, "error-codes") : path(l, "articles");
+  const crumbs = [{ label: t("home", l), href: path(l) }, { label: parentLabel, href: parentHref }, { label: a.title }];
   const meta = [
     a.author,
     a.published_at ? <time key="d" dateTime={a.published_at}>{fmtDate(a.published_at, l)}</time> : null,
@@ -45,7 +48,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
       <header className="page-hero">
         <div className="container-x max-w-4xl py-10 md:py-14">
           <Breadcrumbs items={crumbs} />
-          <ArticleTypeBadge lang={l} articleType={a.article_type} />
+          <ArticleTypeBadge lang={l} articleType={a.article_type} label={faultCodeGuide ? (fa ? "راهنمای کد خطا" : "Fault-code guide") : undefined} />
           <h1 className="mt-5 text-3xl font-black leading-[1.5] md:text-4xl">{a.title}</h1>
           <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-slate-500">
             {meta.map((m, i) => <span key={i}>{i ? <span aria-hidden="true" className="me-3">·</span> : null}{m}</span>)}
@@ -64,9 +67,10 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
               {a.related_brands.map((b) => <Link key={b.slug} href={path(l, "brands", b.slug)} className="chip">{b.name}</Link>)}
             </div>
           ) : null}
-          <RelatedArticles lang={l} articles={a.related_articles} />
+          <RelatedArticles lang={l} articles={a.related_articles} title={faultCodeGuide ? (fa ? "راهنماهای مرتبط" : "Related fault-code guides") : undefined} />
         </div>
-        <DetailSidebar lang={l} toc={a.toc} phone={settings?.site.phone} mobile={settings?.site.mobile} />
+        <DetailSidebar lang={l} toc={a.toc} phone={settings?.site.phone} mobile={settings?.site.mobile}
+          faultCodeGuide={faultCodeGuide} />
       </div>
     </main>
   );

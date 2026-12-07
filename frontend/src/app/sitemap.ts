@@ -6,10 +6,10 @@ import { siteUrl } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES: Record<string, string[]> = {
-  home: [], services: ["services"], brands: ["brands"], articles: ["articles"], about: ["about"], contact: ["contact"],
+  home: [], services: ["services"], brands: ["brands"], articles: ["articles"], "error-codes": ["error-codes"], about: ["about"], contact: ["contact"],
 };
 const DETAIL_ROUTES: Record<string, string> = { service: "services", brand: "brands", article: "articles" };
-const PRIORITY: Record<string, number> = { home: 1, services: 0.9, service: 0.9, brands: 0.7, brand: 0.7, articles: 0.7, article: 0.6 };
+const PRIORITY: Record<string, number> = { home: 1, services: 0.9, service: 0.9, brands: 0.7, brand: 0.7, articles: 0.7, "error-codes": 0.8, article: 0.6 };
 
 function partsFor(route: string, slug: string): string[] | null {
   if (route in STATIC_ROUTES) return STATIC_ROUTES[route];

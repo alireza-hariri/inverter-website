@@ -20,6 +20,7 @@ const STR: Record<string, { fa: string; en: string }> = {
   services: { fa: "خدمات", en: "Services" },
   brands: { fa: "برندها", en: "Brands" },
   articles: { fa: "مقالات", en: "Articles" },
+  errorCodes: { fa: "کد خطاها", en: "Fault codes" },
   about: { fa: "درباره ما", en: "About us" },
   contact: { fa: "تماس", en: "Contact" },
   home: { fa: "خانه", en: "Home" },

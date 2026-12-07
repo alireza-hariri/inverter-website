@@ -6,6 +6,8 @@ import { buildMeta } from "@/lib/seo";
 import { categoryLabel, isLang, path, t, type Lang } from "@/lib/i18n";
 import Hero from "@/components/hero";
 import { ArticleCard, BrandTile, ServiceCard, SectionHeading } from "@/components/cards";
+import FaultCodeSearch from "@/components/fault-code-search";
+import PopularFaultCodes from "@/components/popular-fault-codes";
 import FaqList from "@/components/faq-list";
 
 export const dynamic = "force-dynamic";
@@ -81,6 +83,27 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <span className="link-arrow text-sm" aria-hidden="true" />
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="container-x mt-10 md:mt-14" aria-labelledby="fault-code-search-title">
+        <div className="relative overflow-hidden rounded-3xl bg-[#0b1530] px-5 py-8 text-white shadow-xl md:px-10 md:py-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl" />
+          <div className="relative mx-auto max-w-4xl text-center">
+            <span className="eyebrow">{fa ? "جست‌وجوی سریع" : "Quick search"}</span>
+            <h2 id="fault-code-search-title" className="mt-2 text-2xl font-black md:text-3xl">
+              {fa ? "کد خطای دستگاه را پیدا کنید" : "Find your device fault code"}
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm leading-7 text-white/70 md:text-base">
+              {fa ? "کد خطا را وارد کنید یا برند دستگاه را انتخاب کنید تا راهنمای عیب‌یابی را ببینید." : "Enter a fault code or choose a brand to find the troubleshooting guide."}
+            </p>
+            <div className="mt-5 text-start">
+              <FaultCodeSearch lang={l} brands={home.brands} variant="navy" />
+            </div>
+            <div className="mt-5">
+              <PopularFaultCodes lang={l} variant="navy" />
+            </div>
+          </div>
         </div>
       </section>
 

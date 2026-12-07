@@ -32,6 +32,7 @@ export default function SiteFooter({ lang, site, siteTitle }: { lang: Lang; site
           {(["brands", "articles", "about", "contact"] as const).map((s) => (
             <Link key={s} className="footer-link" href={path(lang, s)}>{t(s, lang)}</Link>
           ))}
+          <Link className="footer-link" href={path(lang, "error-codes")}>{t("errorCodes", lang)}</Link>
         </nav>
         <address className="not-italic">
           <div className="footer-title">{t("contact", lang)}</div>

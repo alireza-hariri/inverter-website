@@ -5,7 +5,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.content.models import Article, FaqItem, Service
+from apps.content.models import Article, Brand, FaqItem, Service
 from apps.content.richtext import render
 from apps.seo import analysis
 from apps.seo.models import NotFoundLog, PageSeo, Redirect, SiteSetting
@@ -59,7 +59,7 @@ class SeoApiTests(TestCase):
 
     def test_settings_include_all_pages(self):
         body = self.client.get("/api/seo/settings/?language=fa").json()
-        self.assertEqual(set(body["pages"]), {"home", "services", "brands", "articles", "about", "contact"})
+        self.assertEqual(set(body["pages"]), {"home", "services", "brands", "articles", "error-codes", "about", "contact"})
         self.assertIn("verification", body["global"])
 
     def test_settings_include_company_mobile_number(self):
@@ -67,6 +67,40 @@ class SeoApiTests(TestCase):
         body = self.client.get("/api/seo/settings/?language=fa").json()
         self.assertEqual(body["site"]["phone"], "02140228578")
         self.assertEqual(body["site"]["mobile"], "09998703705")
+
+    def test_article_search_can_filter_by_brand(self):
+        delta = Brand.objects.create(slug="delta", category="industrial", name_fa="دلتا", name_en="Delta")
+        yaskawa = Brand.objects.create(slug="yaskawa", category="industrial", name_fa="یاسکاوا", name_en="Yaskawa")
+        delta_article = Article.objects.create(
+            slug="delta-f0001", article_type="brand_specific", title_fa="خطای F0001 دلتا", title_en="Delta F0001",
+        )
+        yaskawa_article = Article.objects.create(
+            slug="yaskawa-f0001", article_type="brand_specific", title_fa="خطای F0001 یاسکاوا", title_en="Yaskawa F0001",
+        )
+        delta_article.brands.add(delta)
+        yaskawa_article.brands.add(yaskawa)
+
+        response = self.client.get("/api/articles/", {"language": "fa", "article_type": "brand_specific", "brand": "delta"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["slug"] for item in response.json()["results"]], ["delta-f0001"])
+
+    def test_fault_guide_suggests_articles_from_the_same_brand(self):
+        delta = Brand.objects.create(slug="delta", category="industrial", name_fa="دلتا", name_en="Delta")
+        current = Article.objects.create(
+            slug="delta-current", article_type="brand_specific", title_fa="خطای فعلی دلتا", title_en="Current Delta fault",
+        )
+        related = Article.objects.create(
+            slug="delta-related", article_type="brand_specific", title_fa="خطای مرتبط دلتا", title_en="Related Delta fault",
+        )
+        unrelated = Article.objects.create(
+            slug="general-guide", article_type="general", title_fa="راهنمای عمومی", title_en="General guide",
+        )
+        current.brands.add(delta)
+        related.brands.add(delta)
+
+        body = self.client.get(f"/api/articles/{current.slug}/?language=fa").json()
+        self.assertEqual([item["slug"] for item in body["related_articles"]], [related.slug])
+        self.assertNotIn(unrelated.slug, [item["slug"] for item in body["related_articles"]])
 
     def test_redirects_list_only_active(self):
         Redirect.objects.create(old_path="/fa/x", new_path="/fa/y")

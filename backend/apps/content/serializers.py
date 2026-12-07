@@ -234,5 +234,15 @@ class ArticleDetailSerializer(RichBodyMixin, ArticleListSerializer):
         return brand_links(obj.brands.all(), self._lang())
 
     def get_related_articles(self, obj):
-        qs = Article.objects.live().exclude(pk=obj.pk).order_by("-published_at")[:4]
-        return article_links(qs, self._lang())
+        candidates = Article.objects.live().exclude(pk=obj.pk)
+        brand_qs = candidates.filter(brands__in=obj.brands.filter(published=True)).distinct()
+        if brand_qs.exists():
+            qs = brand_qs
+        else:
+            service_qs = candidates.filter(services__in=obj.services.filter(published=True)).distinct()
+            if service_qs.exists():
+                qs = service_qs
+            else:
+                type_qs = candidates.filter(article_type=obj.article_type)
+                qs = type_qs if type_qs.exists() else candidates
+        return article_links(qs.order_by("-published_at", "-updated_at")[:4], self._lang())
