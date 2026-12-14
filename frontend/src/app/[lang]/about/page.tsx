@@ -37,15 +37,17 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         { h: "Maintenance", s: "Periodic service, condition monitoring and commissioning support" },
       ];
   const processSteps: { h: string; s: string }[] = fa
-    ? [
-        { h: "بررسی اولیه", s: "شرح علائم، کد خطا و شرایط بروز مشکل را از شما می‌گیریم." },
-        { h: "عیب‌یابی و اعلام نتیجه", s: "بخش‌های مرتبط بررسی می‌شوند و نتیجه و هزینه پیشنهادی شفاف اعلام می‌شود." },
-        { h: "تعمیر و تست", s: "پس از تأیید شما، تعمیر انجام و عملکرد دستگاه پیش از تحویل بررسی می‌شود." },
+     ? [
+        { h: "ثبت درخواست", s: "مدل دستگاه، علائم خرابی و کد خطا را با ما در میان بگذارید تا بررسی را هدفمند شروع کنیم." },
+        { h: "بررسی و عیب‌یابی", s: "بخش‌های مرتبط دستگاه را بررسی می‌کنیم تا علت ایراد و راهکار مناسب مشخص شود." },
+        { h: "اعلام هزینه و تأیید شما", s: "نتیجه بررسی و هزینه پیشنهادی را شفاف اعلام می‌کنیم؛ تعمیر فقط با تأیید شما آغاز می‌شود." },
+        { h: "تعمیر، تست و تحویل", s: "پس از تعمیر، عملکرد دستگاه را بررسی می‌کنیم و با توضیح نتیجه و ضمانت خدمات تحویل می‌دهیم." },
       ]
-    : [
-        { h: "Initial review", s: "We collect the symptoms, fault codes and operating conditions." },
-        { h: "Diagnosis and report", s: "We inspect the relevant components and clearly share findings and the estimate." },
-        { h: "Repair and testing", s: "After approval, we repair the drive and check its operation before delivery." },
+     : [
+        { h: "Send your request", s: "Share the drive model, symptoms and any fault code so we can start with the right context." },
+        { h: "Inspection and diagnosis", s: "We inspect the relevant parts to identify the fault and the appropriate solution." },
+        { h: "Estimate and your approval", s: "We explain our findings and proposed cost clearly. Repair begins only after your approval." },
+        { h: "Repair, test and return", s: "After repair, we check the drive’s operation and explain the result and service warranty." },
       ];
   return (
     <main className="container-x py-10">
@@ -114,15 +116,28 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       <section className="process mt-10">
         <span className="eyebrow">{fa ? "روشن و مرحله‌به‌مرحله" : "Clear, step by step"}</span>
         <h2 className="text-2xl font-black">{fa ? "فرایند همکاری با الکتروگلد" : "How we work"}</h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        <p className="mt-2 max-w-2xl leading-7 text-white/65">
+          {fa
+            ? "از اولین تماس تا تحویل دستگاه، در جریان روند بررسی و تصمیم‌های مهم خواهید بود."
+            : "From your first inquiry to the return of your drive, you stay informed about the inspection and key decisions."}
+        </p>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {processSteps.map((step, i) => (
             <li key={step.h} className="process__step">
-              <span className="process__num" aria-hidden="true">{fa ? "۱۲۳"[i] : i + 1}</span>
+              <span className="process__num" aria-hidden="true">{i + 1}</span>
               <h3 className="mt-4 font-extrabold">{step.h}</h3>
               <p className="mt-2 text-sm leading-7 text-white/65">{step.s}</p>
             </li>
           ))}
         </ol>
+        <div className="process__next mt-5">
+          <p className="text-sm leading-7 text-white/75">
+            {fa ? "برای شروع، مدل دستگاه و کد خطا (در صورت وجود) را آماده کنید." : "To get started, have the drive model and any fault code handy."}
+          </p>
+          <Link href={path(l, "contact")} className="btn-gold shrink-0">
+            {fa ? "ثبت درخواست" : "Send an inquiry"}
+          </Link>
+        </div>
       </section>
 
       <section className="card mt-8 grid gap-5 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
