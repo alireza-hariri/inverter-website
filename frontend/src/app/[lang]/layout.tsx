@@ -8,6 +8,7 @@ import { buildMeta, organizationLd, siteName, websiteLd } from "@/lib/seo";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import MobileCtaBar from "@/components/mobile-cta-bar";
+import FloatingCallButton from "@/components/floating-call-button";
 import { JsonLd } from "@/components/states";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,7 @@ export default async function LangLayout({
       <div id="main" className="flex-1">{children}</div>
       <SiteFooter lang={l} site={site ?? null} siteTitle={siteTitle} />
       <MobileCtaBar lang={l} phone={site?.phone ?? ""} mobile={site?.mobile ?? ""} whatsapp={site?.whatsapp ?? ""} />
+      <FloatingCallButton lang={l} phone={site?.phone ?? ""} mobile={site?.mobile ?? ""} />
     </div>
   );
 }
