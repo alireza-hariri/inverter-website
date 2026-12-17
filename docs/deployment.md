@@ -20,13 +20,13 @@ git push origin main:deploy
 
 ## Verifying a deploy
 
-Both services expose the short commit sha they are running:
+Both services expose the short commit sha of the repo they are running:
 
 ```bash
-curl https://electrogold.ir/api/version   # {"frontend":"<sha>","backend":"<sha>"}
+curl https://electrogold.ir/api/version   # {"version":"<sha>"}
 ```
 
-The frontend version comes from the `GIT_SHA` env passed to `next start`; the backend runs `git rev-parse --short HEAD` (or the `GIT_SHA` env if set).
+The frontend version comes from the `GIT_SHA` env passed to `next start`; the backend runs `git rev-parse --short HEAD` (or the `GIT_SHA` env if set). Both return `{"version": "<sha>"}` from the same repo.
 
 ## Notes
 
