@@ -8,7 +8,12 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
-from apps.content.backups import available_backups, create_backup, restore_backup
+from apps.content.backups import (
+    available_backups,
+    create_backup,
+    restore_backup,
+    restore_database,
+)
 from apps.content.models import Article, Brand, FaqItem, Service
 
 logger = logging.getLogger(__name__)
@@ -58,6 +63,27 @@ def content_backups(request):
                     messages.error(request, "بارگذاری انجام نشد؛ فایل بررسی شد و هیچ تغییری ذخیره نشد.")
                 else:
                     messages.success(request, f"محتوا با موفقیت از پشتیبان بارگذاری شد ({count} رکورد).")
+        elif action == "restore_db":
+            if not request.user.is_superuser:
+                messages.error(request, "بازیابی کامل دیتابیس فقط برای superuser ممکن است.")
+            elif request.POST.get("confirm_replace_db") != "yes":
+                messages.error(request, "برای جایگزینی کامل دیتابیس باید آن را تأیید کنید.")
+            elif not request.FILES.get("database"):
+                messages.error(request, "هیچ فایل دیتابیسی انتخاب نشده است.")
+            else:
+                try:
+                    kept = restore_database(request.FILES["database"])
+                except ValueError as exc:
+                    messages.error(request, str(exc))
+                except Exception:
+                    logger.exception("Failed to restore uploaded database")
+                    messages.error(request, "جایگزینی دیتابیس انجام نشد؛ فایل اصلی دست‌نخورده ماند.")
+                else:
+                    messages.success(
+                        request,
+                        f"دیتابیس جایگزین شد. نسخهٔ قبلی در {kept.name} نگه داشته شد. "
+                        "بک‌اند در حال راه‌اندازی مجدد است؛ چند لحظه صبر کنید.",
+                    )
 
         redirect_to = request.POST.get("next", "")
         if not url_has_allowed_host_and_scheme(redirect_to, allowed_hosts={request.get_host()}):
@@ -69,5 +95,6 @@ def content_backups(request):
         "title": "پشتیبان‌گیری محتوا",
         "backups": available_backups(),
         "can_restore": _can_restore_backups(request.user),
+        "can_restore_db": request.user.is_superuser,
     })
     return render(request, "admin/content_backups.html", context)

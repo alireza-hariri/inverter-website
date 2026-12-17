@@ -49,6 +49,28 @@
     {% endif %}
   </div>
 
+  <div class="module">
+    <h2>جایگزینی کامل دیتابیس (SQLite)</h2>
+    <p class="help">فایل <code>db.sqlite3</code> کامل را بارگذاری کنید تا دیتابیس فعلی جایگزین شود. نسخهٔ فعلی به‌صورت خودکار با نام زمان‌دار کنار فایل نگه داشته می‌شود و بک‌اند پس از جایگزینی به‌صورت خودکار راه‌اندازی مجدد می‌شود. فقط برای superuser.</p>
+    {% if can_restore_db %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="restore_db">
+        <input type="hidden" name="next" value="{% url 'content-backups' %}">
+        <div class="form-row">
+          <label for="db-file">فایل دیتابیس (db.sqlite3)</label>
+          <input type="file" id="db-file" name="database" accept=".sqlite3,.db,.sqlite" required>
+        </div>
+        <div class="form-row">
+          <label><input type="checkbox" name="confirm_replace_db" value="yes" required> جایگزینی کامل دیتابیس فعلی را تأیید می‌کنم.</label>
+        </div>
+        <button type="submit" class="button">بارگذاری و جایگزینی دیتابیس</button>
+      </form>
+    {% else %}
+      <p class="help">این بخش فقط برای superuser فعال است.</p>
+    {% endif %}
+  </div>
+
   {% if backups %}
     <div class="module">
       <h2>فایل‌های موجود</h2>

@@ -3,6 +3,10 @@
 import json
 import logging
 import re
+import shutil
+import sqlite3
+import subprocess
+import tempfile
 from itertools import chain
 from pathlib import Path
 
@@ -130,3 +134,105 @@ def restore_backup(filename: str) -> int:
             for sql in connection.ops.sequence_reset_sql(no_style(), CONTENT_MODELS):
                 cursor.execute(sql)
     return len(objects)
+
+
+# --- whole-database restore (SQLite) ---
+
+MAX_DB_BYTES = 512 * 1024 * 1024
+SQLITE_HEADER = b"SQLite format 3\x00"
+REQUIRED_TABLES = ("django_migrations", "django_content_type", "auth_user")
+
+
+def database_path() -> Path:
+    return Path(settings.DATABASES["default"]["NAME"])
+
+
+def validate_sqlite_upload(fileobj) -> None:
+    """Raise ValueError unless the upload is a healthy SQLite file with Django tables."""
+    fileobj.seek(0, 2)
+    size = fileobj.tell()
+    fileobj.seek(0)
+    if size < 100:
+        raise ValueError("فایل ارسالی خیلی کوچک است و نمی‌تواند یک دیتابیس معتبر باشد.")
+    if size > MAX_DB_BYTES:
+        raise ValueError("فایل پشتیبان بیش از حد مجاز است (حداکثر ۵۱۲ مگابایت).")
+    header = fileobj.read(len(SQLITE_HEADER))
+    fileobj.seek(0)
+    if header != SQLITE_HEADER:
+        raise ValueError("فایل ارسالی یک دیتابیس SQLite معتبر نیست.")
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".sqlite3") as probe:
+            shutil.copyfileobj(fileobj, probe)
+            probe.flush()
+            con = sqlite3.connect(probe.name)
+            try:
+                result = con.execute("PRAGMA integrity_check").fetchone()
+                if result is None or result[0] != "ok":
+                    raise ValueError("فایل دیتابیس آسیب‌دیده است (integrity_check ناموفق بود).")
+                names = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            finally:
+                con.close()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("فایل ارسالی قابل بازکردن به‌عنوان دیتابیس SQLite نیست.") from exc
+    missing = [name for name in REQUIRED_TABLES if name not in names]
+    if missing:
+        raise ValueError(f"جداول ضروری دیتابیس در فایل نیست: {', '.join(missing)}")
+
+
+def restore_database(fileobj) -> Path:
+    """Validate the upload, keep a timestamped copy of the live db, then swap files atomically."""
+    validate_sqlite_upload(fileobj)
+    target = database_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    stamp = timezone.localtime().strftime("%Y%m%d-%H%M%S")
+    backup_path = target.with_name(f"{target.name}.bak-{stamp}")
+    if target.exists():
+        shutil.copy2(target, backup_path)
+
+    fileobj.seek(0)
+    temporary = target.with_name(f".{target.name}.upload-{stamp}.tmp")
+    with temporary.open("wb") as handle:
+        shutil.copyfileobj(fileobj, handle)
+        handle.flush()
+        import os
+        os.fsync(handle.fileno())
+
+    from django.db import connections
+    connections.close_all()
+    temporary.replace(target)
+    logger.warning("Database replaced from admin upload; previous copy kept at %s", backup_path)
+    _restart_gunicorn_if_running()
+    return backup_path
+
+
+def _restart_gunicorn_if_running() -> bool:
+    """Old workers keep the replaced file open via their file descriptors; restart them.
+
+    Runs detached so the admin request that triggered the restore can finish first.
+    Returns True when a restart was scheduled.
+    """
+    try:
+        found = subprocess.run(
+            ["pgrep", "-f", "gunicorn wsgi_prod:application"],
+            capture_output=True, text=True, timeout=5,
+        ).stdout.split()
+    except Exception:
+        return False
+    if not found:
+        return False
+    script = (
+        "sleep 2; "
+        "pkill -f 'uv run --with gunicorn' 2>/dev/null; "
+        "pkill -f 'gunicorn wsgi_prod:application' 2>/dev/null; sleep 3; "
+        "pkill -9 -f 'gunicorn wsgi_prod:application' 2>/dev/null; "
+        "cd /home/hariri/inverter-website/backend && "
+        "setsid nohup uv run --with gunicorn --with whitenoise "
+        "gunicorn wsgi_prod:application -w 3 -b 0.0.0.0:8010 "
+        "--chdir /home/hariri/inverter-website/backend > /tmp/backend.log 2>&1 < /dev/null &"
+    )
+    subprocess.Popen(["bash", "-c", script], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
