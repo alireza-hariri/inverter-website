@@ -1,6 +1,7 @@
 # Deployment
 
 The public site is **https://electrogold.ir**.
+In this project, **deploy/deployment always means publishing to the live production site** at that URL—not starting a local development server or preview.
 
 ## How it works
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Lang } from "@/lib/i18n";
 import { categoryLabel, fmtDate, path, readingTime, t } from "@/lib/i18n";
 import type { ArticleItem, ArticleType, BrandItem, RelatedLink, ServiceItem } from "@/types/content";
+import type { FaultCodeSummary } from "@/lib/fault-code-guidance";
 import SafeImg from "./safe-img";
 
 const CATEGORY_ICON: Record<string, string> = { elevator: "⇅", solar: "☀", industrial: "⚙" };
@@ -81,7 +82,7 @@ export function BrandTile({ lang, b }: { lang: Lang; b: BrandItem }) {
   );
 }
 
-export function ArticleCard({ lang, a, badgeLabel }: { lang: Lang; a: ArticleItem; badgeLabel?: string }) {
+export function ArticleCard({ lang, a, badgeLabel, faultSummary }: { lang: Lang; a: ArticleItem; badgeLabel?: string; faultSummary?: FaultCodeSummary }) {
   const meta = [fmtDate(a.published_at, lang), a.reading_minutes ? readingTime(a.reading_minutes, lang) : ""].filter(Boolean).join(" · ");
   return (
     <Link href={path(lang, "articles", a.slug)} className="card card-hover group flex flex-col">
@@ -90,7 +91,18 @@ export function ArticleCard({ lang, a, badgeLabel }: { lang: Lang; a: ArticleIte
         <ArticleTypeBadge lang={lang} articleType={a.article_type} label={badgeLabel} />
         {meta ? <div className="text-xs text-slate-400">{meta}</div> : null}
         <h3 className="mt-2 font-extrabold leading-7 line-clamp-2 group-hover:text-[#8a6a00]">{a.title}</h3>
-        <p className="mt-2 flex-1 text-sm leading-7 text-slate-500 line-clamp-2">{a.excerpt}</p>
+        {faultSummary ? (
+          <div className="mt-3 grid gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs leading-6">
+            <div>
+              <div className="font-extrabold text-slate-800">{lang === "fa" ? "علت احتمالی" : "Likely cause"}</div>
+              <p className="text-slate-600 line-clamp-2">{faultSummary.cause}</p>
+            </div>
+            <div>
+              <div className="font-extrabold text-slate-800">{lang === "fa" ? "راه‌حل اولیه" : "Initial action"}</div>
+              <p className="text-slate-600 line-clamp-2">{faultSummary.solution}</p>
+            </div>
+          </div>
+        ) : <p className="mt-2 flex-1 text-sm leading-7 text-slate-500 line-clamp-2">{a.excerpt}</p>}
         <span className="link-arrow mt-3 text-sm">{t("readMore", lang)}</span>
       </div>
     </Link>

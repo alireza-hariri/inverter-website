@@ -7,6 +7,7 @@ export type InquiryInput = {
   message: string;
   service?: string;
   language?: string;
+  photo?: File;
 };
 
 export type InquiryResult = {
@@ -19,9 +20,18 @@ export type InquiryResult = {
 };
 
 export function submitInquiry(input: InquiryInput) {
+  let body: InquiryInput | FormData = input;
+  if (input.photo) {
+    const formData = new FormData();
+    for (const [key, value] of Object.entries(input)) {
+      if (key !== "photo" && value !== undefined) formData.append(key, value);
+    }
+    formData.append("photo", input.photo);
+    body = formData;
+  }
   return apiRequest("/contact-inquiries/", (v, e) => {
     const r = asObject(v, e);
     withFields(r, e, ["id", "name"]);
     return r as unknown as InquiryResult;
-  }, { method: "POST", body: input });
+  }, { method: "POST", body });
 }

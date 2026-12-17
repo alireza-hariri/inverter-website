@@ -100,6 +100,7 @@ function buildUrl(endpoint: string, query: RequestOptions["query"]): string {
 /** Calls `/api<endpoint>` and returns the checked body. Throws `ApiError` on failure. */
 export async function apiRequest<T>(endpoint: string, check: Check<T>, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, token, query, headers, cache = "no-store", signal } = options;
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(buildUrl(endpoint, query), {
@@ -108,11 +109,11 @@ export async function apiRequest<T>(endpoint: string, check: Check<T>, options: 
       signal,
       headers: {
         Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(body === undefined || isFormData ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : { body: isFormData ? body : JSON.stringify(body) }),
     });
   } catch (cause) {
     // A refused connection or an aborted request is not an empty result, and

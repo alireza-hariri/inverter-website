@@ -33,6 +33,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.common.management.commands.delta_error_articles import DELTA_ERROR_ARTICLES, DELTA_OV_ARTICLE_SOURCE
+from apps.common.management.commands.brand_fault_tables import BRAND_MODEL_FAULT_TABLES
+from apps.common.management.commands.brand_fault_tables import BRAND_MODEL_FAULT_TABLES
 from apps.common.management.commands.siemens_error_articles import SIEMENS_ERROR_ARTICLES
 from apps.common.management.commands.yaskawa_error_articles import YASKAWA_ERROR_ARTICLES
 from apps.common.management.commands.schneider_error_articles import SCHNEIDER_ERROR_ARTICLES
@@ -40,6 +42,8 @@ from apps.common.management.commands.growatt_error_articles import GROWATT_ERROR
 from apps.common.management.commands.invt_error_articles import INVT_ERROR_ARTICLES
 from apps.common.management.commands.solarx_error_articles import SOLARX_ERROR_ARTICLES
 from apps.common.management.commands.comparison_articles import GENERAL_COMPARISON_ARTICLES
+from apps.common.management.commands.elevator_inverter_lifecycle_article import ELEVATOR_INVERTER_LIFECYCLE_ARTICLE
+from apps.common.management.commands.solar_igbt_summer_article import SOLAR_IGBT_SUMMER_ARTICLE
 from apps.common.management.commands.elevator_service_content import ELEVATOR_SERVICE_BODY_EN, ELEVATOR_SERVICE_BODY_FA
 from apps.common.management.commands.industrial_service_content import INDUSTRIAL_SERVICE_BODY_EN, INDUSTRIAL_SERVICE_BODY_FA
 from apps.common.management.commands.solar_service_content import SOLAR_SERVICE_BODY_EN, SOLAR_SERVICE_BODY_FA
@@ -148,7 +152,7 @@ SERVICES = [
 
 BRANDS = [
     {"slug": "yaskawa", "category": "elevator", "name_fa": "یاسکاوا", "name_en": "Yaskawa",
-     "description_fa": "تعمیر اینورتر یاسکاوا آسانسور و صنعتی.", "description_en": "Yaskawa elevator and industrial inverter repair.",
+     "description_fa": "عیب‌یابی و تعمیر تخصصی درایوهای آسانسوری و صنعتی یاسکاوا (YASKAWA)", "description_en": "Yaskawa elevator and industrial inverter repair.",
      "content_fa": "پشتیبانی کامل درایوهای یاسکاوا.", "content_en": "Full support for Yaskawa drives.",
      "seo_title_fa": "تعمیر اینورتر یاسکاوا | الکتروگلد", "seo_title_en": "Yaskawa Inverter Repair | ElectroGold",
      "seo_description_fa": "عیب‌یابی و تعمیر اینورتر یاسکاوا.", "seo_description_en": "Yaskawa inverter diagnostics and repair.",
@@ -165,14 +169,14 @@ BRANDS = [
      "seo_title_fa": "تعمیر اینورتر اچ‌پی‌مونت | الکتروگلد", "seo_title_en": "HPMont Inverter Repair | ElectroGold",
      "seo_description_fa": "عیب‌یابی و تعمیر اچ‌پی‌مونت.", "seo_description_en": "HPMont diagnostics and repair.",
      "image_query": "elevator machine room equipment", "services": ["elevator-inverter-repair"]},
-    {"slug": "zilabeg", "category": "elevator", "name_fa": "زیلابگ", "name_en": "Zilabeg",
-     "description_fa": "تعمیر تجهیزات زیلابگ.", "description_en": "Zilabeg equipment repair.",
-     "content_fa": "سرویس موتور و درایو زیلابگ.", "content_en": "Zilabeg motor and drive service.",
-     "seo_title_fa": "تعمیر زیلابگ | الکتروگلد", "seo_title_en": "Zilabeg Repair | ElectroGold",
-     "seo_description_fa": "عیب‌یابی و تعمیر زیلابگ.", "seo_description_en": "Zilabeg diagnostics and repair.",
+     {"slug": "zilabeg", "category": "elevator", "name_fa": "زیل‌آبگ", "name_en": "Ziehl-Abegg",
+      "description_fa": "تعمیر درایوها و تجهیزات محرکهٔ آسانسور زیل‌آبگ.", "description_en": "Repair of Ziehl-Abegg elevator drives and traction equipment.",
+      "content_fa": "سرویس موتور و درایو زیل‌آبگ.", "content_en": "Ziehl-Abegg motor and drive service.",
+      "seo_title_fa": "تعمیر درایو زیل‌آبگ | الکتروگلد", "seo_title_en": "Ziehl-Abegg Drive Repair | ElectroGold",
+      "seo_description_fa": "عیب‌یابی و تعمیر درایوهای آسانسوری زیل‌آبگ.", "seo_description_en": "Diagnostics and repair for Ziehl-Abegg elevator drives.",
      "image_query": "elevator motor machine", "services": ["elevator-inverter-repair"]},
-    {"slug": "delta", "category": "industrial", "name_fa": "دلتا", "name_en": "Delta",
-     "description_fa": "تعمیر اینورتر دلتا.", "description_en": "Delta inverter repair.",
+     {"slug": "delta", "category": "industrial", "name_fa": "دلتا", "name_en": "Delta",
+      "description_fa": "عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو دلتا (Delta VFD).", "description_en": "Specialist diagnostics and repair for Delta inverters and drives (Delta VFD).",
      "content_fa": "تعمیر درایوهای دلتا.", "content_en": "Delta drive repair.",
      "seo_title_fa": "تعمیر اینورتر دلتا | الکتروگلد", "seo_title_en": "Delta Inverter Repair | ElectroGold",
      "seo_description_fa": "عیب‌یابی و تعمیر دلتا.", "seo_description_en": "Delta diagnostics and repair.",
@@ -189,8 +193,8 @@ BRANDS = [
      "seo_title_fa": "تعمیر سانورتر گرووات | الکتروگلد", "seo_title_en": "Growatt Inverter Repair | ElectroGold",
       "seo_description_fa": "عیب‌یابی و تعمیر گرووات.", "seo_description_en": "Growatt diagnostics and repair.",
       "image_query": "growatt solar inverter wall", "services": ["solar-inverter-repair"]},
-    {"slug": "siemens", "category": "elevator", "name_fa": "زیمنس", "name_en": "Siemens",
-     "description_fa": "پشتیبانی و تعمیر درایوهای زیمنس در کاربردهای آسانسوری و صنعتی.", "description_en": "Siemens drive repair and support for elevator and industrial applications.",
+     {"slug": "siemens", "category": "elevator", "name_fa": "زیمنس", "name_en": "Siemens",
+      "description_fa": "عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو زیمنس (SINAMICS و MICROMASTER).", "description_en": "Specialist diagnostics and repair for Siemens SINAMICS and MICROMASTER drives.",
      "content_fa": "عیب‌یابی خطاهای درایو و تعمیر بردهای قدرت و کنترل زیمنس.", "content_en": "Diagnosis of Siemens drive faults and repair of power and control boards.",
      "seo_title_fa": "تعمیر درایو زیمنس | الکتروگلد", "seo_title_en": "Siemens Drive Repair | ElectroGold",
       "seo_description_fa": "خدمات عیب‌یابی و تعمیر درایوهای زیمنس برای آسانسور و صنعت.", "seo_description_en": "Diagnostics and repair for Siemens elevator and industrial drives.",
@@ -237,12 +241,12 @@ BRANDS = [
      "seo_title_fa": "تعمیر درایو QMA | الکتروگلد", "seo_title_en": "QMA Drive Repair | ElectroGold",
       "seo_description_fa": "خدمات فنی و عیب‌یابی درایوهای QMA.", "seo_description_en": "Technical service and diagnostics for QMA drives.",
       "image_query": "QMA elevator drive inverter", "services": ["elevator-inverter-repair"]},
-    {"slug": "solarx", "category": "solar", "name_fa": "سولارکس", "name_en": "SolarX",
-      "description_fa": "عیب‌یابی و خدمات اینورترهای خورشیدی سولارکس.", "description_en": "SolarX solar-inverter diagnostics and service.",
-      "content_fa": "پشتیبانی فنی و عیب‌یابی تجهیزات خورشیدی سولارکس.", "content_en": "Technical support and diagnostics for SolarX solar equipment.",
-      "seo_title_fa": "تعمیر اینورتر سولارکس | الکتروگلد", "seo_title_en": "SolarX Inverter Service | ElectroGold",
-      "seo_description_fa": "خدمات فنی و عیب‌یابی اینورترهای خورشیدی سولارکس.", "seo_description_en": "Technical service and troubleshooting for SolarX solar inverters.",
-      "image_query": "SolarX solar inverter", "services": ["solar-inverter-repair"]},
+     {"slug": "solarx", "category": "solar", "name_fa": "سولاکس", "name_en": "SolaX Power",
+       "description_fa": "عیب‌یابی و خدمات اینورترهای خورشیدی سولاکس (SolaX Power).", "description_en": "SolaX Power solar-inverter diagnostics and service.",
+       "content_fa": "پشتیبانی فنی و عیب‌یابی اینورترهای خورشیدی سولاکس.", "content_en": "Technical support and diagnostics for SolaX Power solar inverters.",
+       "seo_title_fa": "تعمیر اینورتر سولاکس | الکتروگلد", "seo_title_en": "SolaX Power Inverter Service | ElectroGold",
+       "seo_description_fa": "خدمات فنی و عیب‌یابی اینورترهای خورشیدی SolaX Power.", "seo_description_en": "Technical service and troubleshooting for SolaX Power solar inverters.",
+       "image_query": "SolaX Power solar inverter", "services": ["solar-inverter-repair"]},
     {"slug": "voltronic", "category": "solar", "name_fa": "ولت‌رونیک", "name_en": "Voltronic",
       "description_fa": "خدمات و عیب‌یابی سانورترهای ولت‌رونیک.", "description_en": "Voltronic inverter service and diagnostics.",
       "content_fa": "پشتیبانی فنی سانورترها و اینورترهای خورشیدی ولت‌رونیک.", "content_en": "Technical support for Voltronic solar inverters and inverter-chargers.",
@@ -347,6 +351,21 @@ for brand in BRANDS:
             "Power and control boards, and when needed parameters or communications, are checked before functional testing."
         )
 
+next(brand for brand in BRANDS if brand["slug"] == "siemens")["description_fa"] = (
+    "عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو زیمنس (SINAMICS و MICROMASTER)."
+)
+next(brand for brand in BRANDS if brand["slug"] == "siemens")["description_en"] = (
+    "Specialist diagnostics and repair for Siemens SINAMICS and MICROMASTER drives."
+)
+next(brand for brand in BRANDS if brand["slug"] == "delta")["description_fa"] = (
+    "عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو دلتا (Delta VFD)."
+)
+next(brand for brand in BRANDS if brand["slug"] == "delta")["description_en"] = (
+    "Specialist diagnostics and repair for Delta inverters and drives (Delta VFD)."
+)
+next(brand for brand in BRANDS if brand["slug"] == "yaskawa")["description_fa"] = (
+    "عیب‌یابی و تعمیر تخصصی درایوهای آسانسوری و صنعتی یاسکاوا (YASKAWA)"
+)
 
 BRAND_PAGE_GUIDES = {
     "siemens": {
@@ -359,6 +378,7 @@ BRAND_PAGE_GUIDES = {
             ("SINAMICS S120", "سروو و سامانه‌های چندمحوره", "تخصصی و مناسب پروژه‌های پیشرفته"),
             ("MICROMASTER 440", "کاربری عمومی، نسل قدیمی", "هنوز در برخی خطوط تولید فعال است"),
             ("MICROMASTER 420", "کاربری ساده و اقتصادی، نسل قدیمی", "قطعات آن محدودتر است"),
+            ("MICROMASTER 430", "فن و پمپ در کاربردهای تأسیساتی", "خانوادهٔ قدیمی برای بارهای متغیر"),
         ],
         "models_en": [
             ("SINAMICS V20", "General use: fans, pumps and conveyors", "Economical and widely used"),
@@ -367,6 +387,7 @@ BRAND_PAGE_GUIDES = {
             ("SINAMICS S120", "Servo and multi-axis systems", "Specialist drive for advanced projects"),
             ("MICROMASTER 440", "General-purpose, older generation", "Still active in some production lines"),
             ("MICROMASTER 420", "Simple, economical, older generation", "Parts may be less available"),
+            ("MICROMASTER 430", "Fans and pumps in building services", "Older family for variable-torque loads"),
         ],
         "faults_fa": [
             ("SINAMICS V20", "F0001 · اضافه‌جریان", "اتصال کوتاه خروجی یا شتاب‌گیری بسیار سریع", "بررسی موتور و کابل؛ ارزیابی IGBT در تعمیرگاه", "siemens-drive-f0001-instantaneous-overcurrent"),
@@ -375,6 +396,11 @@ BRAND_PAGE_GUIDES = {
             ("SINAMICS S120", "F0004 · دمای بالای درایو", "خرابی فن، انسداد هوا یا دمای محیط بالا", "بررسی فن، هیت‌سینک و تهویه تابلو", "siemens-drive-f0004-heatsink-overtemperature"),
             ("MICROMASTER 440", "F0011 · دمای بالای موتور", "اضافه‌بار یا پارامتر نادرست موتور", "بررسی جریان و سنسور دمای PTC/KTY", "siemens-drive-f0011-motor-overtemperature"),
             ("MICROMASTER 420", "F0022 · خطای ماژول قدرت", "احتمال خرابی داخلی ماژول قدرت", "بررسی تخصصی IGBT و برد گیت‌درایو؛ مقالهٔ اختصاصی موجود نیست", None),
+            ("V20 / MICROMASTER 440", "F0012 · خطای مدل‌وابسته", "در V20 اضافه‌بار درایو؛ در MM440 قطع سیگنال حسگر دمای هیت‌سینک", "ابتدا مدل دقیق را مشخص و حفاظت/حسگر مربوط را طبق راهنما بررسی کنید", "siemens-drive-f0012-model-specific-fault"),
+            ("MICROMASTER 440 / SINAMICS V20", "F0015 / F90 · خطای مدل‌وابسته", "F0015 در MM440 می‌تواند قطع سیگنال حسگر دمای موتور و F90 در V20 ناپایداری مرجع جریان باشد", "مدل، حسگر، اتصالات و سیگنال مرجع را طبق منوال همان سری تطبیق دهید", "siemens-drive-f0015-f90-code-meaning"),
+            ("مدل‌های وابسته", "F0020 · قطع فاز ورودی", "قطع یا عدم‌تعادل فازهای تغذیه", "بررسی ایمن ورودی، فیوزها و کنتاکتور؛ مقالهٔ موجود", "siemens-drive-f0020-input-phase-loss"),
+            ("مدل‌های وابسته", "F0021 · قطع فاز خروجی", "اختلال در فاز خروجی بین درایو و موتور", "بررسی کابل و موتور؛ مقالهٔ موجود", "siemens-drive-f0021-output-phase-loss"),
+            ("MM440 / G120 و مدل‌های وابسته", "F0085 · خطای خارجی", "فعال‌شدن ورودی خطای خارجی از کنترلر یا مدار ایمنی", "ردیابی ورودی و منطق فرمان طبق مدل؛ مقالهٔ موجود", "siemens-drive-f0085-external-fault"),
         ],
         "faults_en": [
             ("SINAMICS V20", "F0001 · Overcurrent", "Output short circuit or very fast acceleration", "Check motor and cable; assess IGBTs in the workshop", "siemens-drive-f0001-instantaneous-overcurrent"),
@@ -383,6 +409,11 @@ BRAND_PAGE_GUIDES = {
             ("SINAMICS S120", "F0004 · Drive overtemperature", "Fan failure, blocked airflow or high ambient temperature", "Inspect fan, heatsink and cabinet ventilation", "siemens-drive-f0004-heatsink-overtemperature"),
             ("MICROMASTER 440", "F0011 · Motor overtemperature", "Overload or incorrect motor parameters", "Check current and PTC/KTY temperature sensing", "siemens-drive-f0011-motor-overtemperature"),
             ("MICROMASTER 420", "F0022 · Power module fault", "Possible internal power-module fault", "Workshop assessment of IGBTs and gate-drive board; no dedicated article yet", None),
+            ("V20 / MICROMASTER 440", "F0012 · Model-dependent fault", "Inverter overload on V20; heatsink temperature-sensor signal loss on MM440", "Identify the exact model and follow its protection/sensor guidance", "siemens-drive-f0012-model-specific-fault"),
+            ("MICROMASTER 440 / SINAMICS V20", "F0015 / F90 · Model-dependent fault", "F0015 may be motor temperature-sensor signal loss on MM440; F90 may be current-reference instability on V20", "Match the model, sensor, connections and reference signal to its manual", "siemens-drive-f0015-f90-code-meaning"),
+            ("Model-dependent", "F0020 · Input phase loss", "Missing or unbalanced supply phase", "Safely assess input, fuses and contactor; article available", "siemens-drive-f0020-input-phase-loss"),
+            ("Model-dependent", "F0021 · Output phase loss", "Fault in a drive-to-motor output phase", "Check motor cable and motor; article available", "siemens-drive-f0021-output-phase-loss"),
+            ("MM440 / G120 and related models", "F0085 · External fault", "External controller or safety input has activated a fault", "Trace the configured input and command logic for that model; article available", "siemens-drive-f0085-external-fault"),
         ],
     },
     "delta": {
@@ -390,37 +421,55 @@ BRAND_PAGE_GUIDES = {
         "intro_en": "Delta offers general-purpose, heavy-duty and elevator drive families. Match each code below to the exact drive model and its manual.",
         "models_fa": [
             ("VFD-EL", "عمومی و سبک؛ موتورهای کوچک", "اقتصادی و پرفروش برای کاربردهای ساده"),
+            ("VFD-L", "کاربری عمومی سبک", "خانوادهٔ قدیمی و کامپکت"),
             ("VFD-MS300", "عمومی پیشرفته با کنترل برداری", "سری مدرن و پرکاربرد"),
+            ("MH300", "ماشین‌آلات صنعتی", "کنترل برداری و امکانات کاربردی متنوع"),
             ("VFD-M", "عمومی، نسل قدیمی", "در دستگاه‌های قدیمی فراوان است"),
+            ("C2000 Plus", "صنعت سنگین و گشتاور بالا", "درایو برداری با کاربری صنعتی پیشرفته"),
             ("VFD-C2000", "سنگین و گشتاور بالا", "مناسب محیط‌های صنعتی سخت"),
             ("VFD-B", "سنگین، نسل قدیمی", "در برخی تجهیزات قدیمی فعال است"),
+            ("VFD-F", "کاربری صنعتی عمومی", "خانوادهٔ باسابقه برای خطوط تولید"),
             ("VFD-VL", "تخصصی آسانسور", "سری مرتبط با کاربردهای آسانسوری"),
+            ("VFD-ED", "آسانسور و کنترل موقعیت", "سری تخصصی برای کنترل حرکت و فیدبک"),
         ],
         "models_en": [
             ("VFD-EL", "Light-duty general use; small motors", "Economical for basic applications"),
+            ("VFD-L", "Light-duty general purpose", "Older compact family"),
             ("VFD-MS300", "Advanced general-purpose vector control", "Modern, widely used family"),
+            ("MH300", "Industrial machinery", "Vector control with varied application functions"),
             ("VFD-M", "General purpose, older generation", "Common in legacy equipment"),
+            ("C2000 Plus", "Heavy industry and high torque", "Advanced industrial vector drive"),
             ("VFD-C2000", "Heavy-duty, high torque", "For demanding industrial environments"),
             ("VFD-B", "Heavy-duty, older generation", "Still found in some older equipment"),
+            ("VFD-F", "General industrial use", "Established family for production lines"),
             ("VFD-VL", "Elevator-specific applications", "Elevator drive family"),
+            ("VFD-ED", "Elevators and position control", "Specialist motion and feedback control family"),
         ],
         "faults_fa": [
-            ("VFD-EL", "OC · اضافه‌جریان", "اتصال کوتاه خروجی یا خرابی IGBT", "بررسی موتور و کابل و تست بخش قدرت", "delta-inverter-oc-overcurrent"),
+            ("VFD-EL", "OC · اضافه‌جریان", "اتصال کوتاه خروجی یا خرابی IGBT", "بررسی موتور و کابل و تست بخش قدرت", None),
             ("VFD-MS300", "OV · اضافه‌ولتاژ", "انرژی برگشتی موتور هنگام توقف سریع", "بررسی مقاومت ترمز و زمان توقف", "delta-inverter-ov-overvoltage-error-analysis"),
             ("VFD-M", "LV · افت ولتاژ", "نوسان شبکه یا افت ظرفیت خازن‌های لینک DC", "اندازه‌گیری ورودی و ارزیابی خازن‌ها؛ کد مقالهٔ موجود متفاوت است", None),
             ("VFD-C2000", "OH / OH1 · دمای بالا", "فن، هیت‌سینک یا سنسور دما", "بررسی تهویه و سرویس خنک‌کننده؛ راهنمای OH در دسترس است", "delta-inverter-oh-overheat"),
             ("VFD-B", "OL · اضافه‌بار درایو", "تنظیم نادرست موتور یا گشتاور بالا", "بررسی جریان نامی موتور و تنظیمات حفاظت", "delta-inverter-ol-overload"),
             ("VFD-B", "OL1 · اضافه‌بار موتور", "بار مکانیکی یا جریان موتور بالاتر از حد", "بررسی بار و اطلاعات پلاک موتور", "delta-inverter-ol1-motor-overload"),
             ("VFD-VL", "GF · اتصال زمین", "نشتی از سیم‌پیچ موتور یا کابل خروجی", "بررسی ایمن عایق موتور و کابل", "delta-inverter-gf-ground-fault"),
+            ("مدل‌های وابسته", "EF · خطای خارجی", "فعال‌شدن ورودی دیجیتال خطای بیرونی یا مدار ایمنی", "بررسی فرمان، PLC و تجهیزات حفاظتی؛ مقالهٔ موجود", "delta-inverter-ef-external-fault"),
+            ("مدل‌های وابسته", "OrP · قطع فاز خروجی", "اختلال در فاز خروجی یا مسیر موتور", "بررسی ایمن ترمینال، کابل و موتور؛ مقالهٔ موجود", "delta-inverter-orp-output-phase-loss"),
+            ("مدل‌های وابسته", "PHL · فقدان فاز", "قطع یا عدم‌تعادل فاز در ورودی یا خروجی، بسته به مدل", "تطبیق با منوال و بررسی زنجیرهٔ تغذیه؛ مقالهٔ موجود", "delta-inverter-phl-phase-loss"),
+            ("مدل‌های وابسته", "uV · افت ولتاژ لینک DC", "افت تغذیه یا کاهش ولتاژ باس DC", "بررسی برق ورودی و اجزای مربوط طبق مدل؛ مقالهٔ موجود", "delta-inverter-uv-undervoltage"),
         ],
         "faults_en": [
-            ("VFD-EL", "OC · Overcurrent", "Output short circuit or IGBT fault", "Check motor, cable and power stage", "delta-inverter-oc-overcurrent"),
+            ("VFD-EL", "OC · Overcurrent", "Output short circuit or IGBT fault", "Check motor, cable and power stage", None),
             ("VFD-MS300", "OV · Overvoltage", "Regenerative energy during rapid stopping", "Check braking resistor and deceleration time", "delta-inverter-ov-overvoltage-error-analysis"),
             ("VFD-M", "LV · Low voltage", "Supply fluctuation or aged DC-link capacitors", "Measure input and assess capacitors; the available article covers a different code", None),
             ("VFD-C2000", "OH / OH1 · Overheat", "Fan, heatsink or temperature sensor issue", "Check ventilation and cooling; OH guide available", "delta-inverter-oh-overheat"),
             ("VFD-B", "OL · Drive overload", "Incorrect motor settings or high torque demand", "Check motor rated current and protection settings", "delta-inverter-ol-overload"),
             ("VFD-B", "OL1 · Motor overload", "Mechanical load or motor current above limit", "Check load and motor nameplate data", "delta-inverter-ol1-motor-overload"),
             ("VFD-VL", "GF · Ground fault", "Leakage from motor winding or output cable", "Safely assess motor and cable insulation", "delta-inverter-gf-ground-fault"),
+            ("Model-dependent", "EF · External fault", "External-fault digital input or safety circuit is active", "Check command, PLC and safety devices; article available", "delta-inverter-ef-external-fault"),
+            ("Model-dependent", "OrP · Output phase loss", "Fault in an output phase or motor path", "Safely check terminals, cable and motor; article available", "delta-inverter-orp-output-phase-loss"),
+            ("Model-dependent", "PHL · Phase loss", "Missing or unbalanced phase at input or output, depending on model", "Match to the manual and assess the supply path; article available", "delta-inverter-phl-phase-loss"),
+            ("Model-dependent", "uV · DC-link undervoltage", "Supply drop or low DC-bus voltage", "Check input power and model-specific components; article available", "delta-inverter-uv-undervoltage"),
         ],
     },
     "schneider": {
@@ -449,6 +498,11 @@ BRAND_PAGE_GUIDES = {
             ("ATV71", "OHF · دمای بالای درایو", "فن معیوب، محیط گرم یا اضافه‌بار", "بررسی فن، هیت‌سینک و شرایط نصب", "schneider-drive-ohf"),
             ("ATV320", "OLF · اضافه‌بار موتور", "تنظیم نامناسب جریان نامی موتور", "بررسی و تطبیق پارامتر ITH با پلاک موتور", "schneider-drive-olf"),
             ("ATV71 / 31 آسانسوری", "InF · خطای داخلی", "احتمال ایراد برد یا مدار منطقی", "ارزیابی تخصصی برد؛ مقالهٔ اختصاصی موجود نیست", None),
+            ("Altivar، مدل وابسته", "LFF · افت فرکانس خروجی", "افت فرکانس خروجی زیر حد پیکربندی‌شده؛ احتمال بار یا فیدبک", "بررسی بار و تنظیمات کنترل؛ مقالهٔ موجود", "schneider-drive-lff"),
+            ("Altivar، مدل وابسته", "SCF · اتصال کوتاه", "اتصال کوتاه در موتور، کابل یا طبقهٔ قدرت", "بررسی تخصصی مسیر خروجی و IGBT؛ مقالهٔ موجود", "schneider-drive-scf"),
+            ("Altivar، مدل وابسته", "PHF · خطای فاز", "عدم‌تعادل یا قطع فاز در تغذیه/مدار قدرت", "تطبیق منوال و ارزیابی تغذیه و یکسوساز؛ مقالهٔ موجود", "schneider-drive-phf"),
+            ("Altivar، مدل حلقه‌بسته", "SSF · خطای حسگر سرعت", "سیگنال فیدبک سرعت یا انکودر نامعتبر/قطع", "بررسی انکودر و مسیر سیگنال؛ مقالهٔ موجود", "schneider-drive-ssf"),
+            ("Altivar، مدل وابسته", "THF · اختلال فرکانس بالا", "نویز یا ناپایداری کیفیت توان ورودی طبق محتوای فعلی", "بررسی کیفیت توان، ارت و فیلتر؛ مقالهٔ موجود", "schneider-drive-thf"),
         ],
         "faults_en": [
             ("ATV12", "OCF · Overcurrent", "Output short circuit or fast acceleration", "Check motor and cable; test IGBTs", "schneider-drive-ocf"),
@@ -457,6 +511,11 @@ BRAND_PAGE_GUIDES = {
             ("ATV71", "OHF · Drive overheat", "Fan fault, high ambient temperature or overload", "Check fan, heatsink and installation conditions", "schneider-drive-ohf"),
             ("ATV320", "OLF · Motor overload", "Incorrect motor rated-current setting", "Compare ITH with the motor nameplate", "schneider-drive-olf"),
             ("ATV71 / 31 elevator", "InF · Internal fault", "Possible board or logic-circuit fault", "Specialist board diagnosis; no dedicated article yet", None),
+            ("Altivar, model-dependent", "LFF · Low-frequency fault", "Output frequency below its configured limit; load or feedback may be involved", "Check load and control settings; article available", "schneider-drive-lff"),
+            ("Altivar, model-dependent", "SCF · Short-circuit fault", "Short circuit in motor, cable or power stage", "Specialist output-path and IGBT assessment; article available", "schneider-drive-scf"),
+            ("Altivar, model-dependent", "PHF · Phase fault", "Phase imbalance or loss in supply/power circuit", "Match the manual and assess supply and rectifier; article available", "schneider-drive-phf"),
+            ("Altivar, closed-loop model", "SSF · Speed-sensor fault", "Invalid or missing speed-feedback/encoder signal", "Check encoder and signal path; article available", "schneider-drive-ssf"),
+            ("Altivar, model-dependent", "THF · High-frequency disturbance", "Input noise or power-quality instability, as described in current site content", "Check power quality, grounding and filter; article available", "schneider-drive-thf"),
         ],
     },
     "inovance": {
@@ -530,8 +589,8 @@ BRAND_INTRO_COPY = {
         "HPMont drives are listed here under elevator equipment. Diagnosis begins by identifying the model and recording the code and fault timing, then checks motor settings, control and power connections, and drive operation under safe test conditions.",
     ),
     "zilabeg": (
-        "خدمات زیلابگ در این فهرست به تجهیزات محرکه و درایوهای آسانسوری مربوط است. برای پیدا کردن منشأ ایراد، رفتار موتور و حرکت کابین با کد ثبت‌شده مقایسه می‌شود و اتصالات، تنظیمات و بخش‌های قدرت و کنترل متناسب با مدل بررسی می‌شوند.",
-        "Zilabeg service in this catalogue focuses on elevator drive equipment. To locate a fault, motor and car behavior is considered alongside the recorded code, while connections, settings and model-specific power and control sections are checked.",
+        "خدمات زیل‌آبگ (Ziehl-Abegg) در این فهرست به تجهیزات محرکه و درایوهای آسانسوری مربوط است. برای پیدا کردن منشأ ایراد، رفتار موتور و حرکت کابین با کد ثبت‌شده مقایسه می‌شود و اتصالات، تنظیمات و بخش‌های قدرت و کنترل متناسب با مدل بررسی می‌شوند.",
+        "Ziehl-Abegg service in this catalogue focuses on elevator drive equipment. To locate a fault, motor and car behavior is considered alongside the recorded code, while connections, settings and model-specific power and control sections are checked.",
     ),
     "delta": (
         "خانوادهٔ درایوهای دلتا از مدل‌های عمومی و فشرده تا سری‌های سنگین و آسانسوری را دربرمی‌گیرد؛ از جمله VFD-EL، MS300، C2000 و VFD-VL. چون کدهایی مانند LV، OV و OL ممکن است بین سری‌ها تفاوت داشته باشند، عیب‌یابی را با مدل دقیق آغاز می‌کنیم و سپس بار، موتور، کابل و مدار قدرت را بررسی می‌کنیم.",
@@ -578,8 +637,8 @@ BRAND_INTRO_COPY = {
         "QMA is listed here as an elevator-drive brand. Diagnosis uses the exact model and displayed code together with motion symptoms; connections, motor parameters and the unit's power and control sections are then assessed and function-tested.",
     ),
     "solarx": (
-        "سولارکس در فهرست شما با خطاهای ورودی پنل، اتصال شبکه، خروجی AC و باتری پوشش داده شده است؛ پشتیبانی باتری فقط برای مدل‌هایی مطرح است که این قابلیت را دارند. برای عیب‌یابی، مدل، وضعیت شبکه و تابش، آرایش رشته‌های پنل و کد دقیق ثبت می‌شود؛ تست مدارهای DC/AC باید توسط تکنسین واجد صلاحیت انجام شود.",
-        "Your SolarX material covers PV-input, grid, AC-output and battery faults; battery support applies only to models equipped for it. Diagnosis records the model, grid and irradiance conditions, PV string layout and exact code. DC/AC testing should be performed by a qualified technician.",
+        "سولاکس (SolaX Power) در فهرست شما با خطاهای ورودی پنل، اتصال شبکه، خروجی AC و باتری پوشش داده شده است؛ پشتیبانی باتری فقط برای مدل‌هایی مطرح است که این قابلیت را دارند. برای عیب‌یابی، مدل، وضعیت شبکه و تابش، آرایش رشته‌های پنل و کد دقیق ثبت می‌شود؛ تست مدارهای DC/AC باید توسط تکنسین واجد صلاحیت انجام شود.",
+        "Your SolaX Power material covers PV-input, grid, AC-output and battery faults; battery support applies only to models equipped for it. Diagnosis records the model, grid and irradiance conditions, PV string layout and exact code. DC/AC testing should be performed by a qualified technician.",
     ),
     "voltronic": (
         "ولت‌رونیک در فهرست خدمات برای سانورترها و اینورترهای خورشیدی قرار دارد. در مدل‌هایی که باتری و شارژر داخلی دارند، وضعیت باتری و تنظیمات شارژ هم در کنار ورودی پنل و خروجی AC بررسی می‌شود؛ نوع قابلیت‌ها به مدل دستگاه وابسته است.",
@@ -722,11 +781,472 @@ BRAND_INTRO_DETAILS = {
     ),
 }
 
+BRAND_DIAGNOSTIC_CONTEXT = {
+    "siemens": (
+        "برای بررسی دقیق‌تر، شمارهٔ کامل مدل، توان، نسخهٔ سخت‌افزاری و سابقهٔ خطا ثبت می‌شود؛ نام SINAMICS یا MICROMASTER به‌تنهایی برای انتخاب روش عیب‌یابی کافی نیست. گزارش زمان بروز خطا و وضعیت بار نیز کمک می‌کند ایراد ورودی، موتور یا خود درایو از هم تفکیک شوند.",
+        "For a more precise assessment, record the full model number, rating, hardware revision and fault history; SINAMICS or MICROMASTER alone is not enough to choose a diagnostic path. Fault timing and load conditions also help distinguish supply, motor and drive issues.",
+    ),
+    "schneider": (
+        "برای تشخیص درست، کد کامل مدل Altivar، نسخهٔ دستگاه و کاربرد آن را همراه با کد خطا ثبت کنید. خطاهای ورودی، اضافه‌بار یا داخلی مسیرهای متفاوتی دارند؛ بنابراین شرح زمان رخداد و شرایط بار کمک می‌کند بررسی با دفترچه و مشخصات همان مدل انجام شود.",
+        "For accurate identification, record the full Altivar model, unit revision and application together with the fault code. Supply, overload and internal faults follow different diagnostic paths, so timing and load conditions help align the assessment with the exact model documentation.",
+    ),
+    "delta": (
+        "در پذیرش دستگاه، مدل کامل VFD و کاربرد آن ثبت می‌شود؛ نتیجهٔ بررسی یک سری را نباید بدون تطبیق با دفترچه به سری دیگر تعمیم داد. توضیح این‌که خطا هنگام راه‌اندازی، کار مداوم یا توقف رخ می‌دهد، انتخاب آزمون‌های مناسب را دقیق‌تر می‌کند.",
+        "At intake, record the full VFD model and its application; findings for one series should not be applied to another without checking its manual. Noting whether a fault occurs at startup, during steady operation or while stopping helps select relevant tests.",
+    ),
+    "yaskawa": (
+        "برای شروع بررسی، تصویر پلاک و نمایشگر، کد خطا و شرایطی که خطا در آن رخ می‌دهد مفید است. در کاربرد آسانسوری، اطلاعات حرکت و فرمان ترمز هم ثبت می‌شود؛ در کاربرد صنعتی، نوع بار و تغییرات آن در کنار وضعیت موتور اهمیت دارد.",
+        "A nameplate and display photo, the fault code and the conditions when it appears are useful starting information. For elevator use, motion and brake-command details also matter; for industrial use, the load and its changes are considered alongside motor behavior.",
+    ),
+    "ls": (
+        "شرح علائم باید مشخص کند خطا در شروع حرکت، حین حرکت یا توقف رخ می‌دهد و آیا پس از خاموش‌روشن کردن موقتاً تغییر می‌کند. این اطلاعات همراه با مدل و کد ثبت‌شده به تفکیک ایراد نصب، موتور، فرمان یا درایو کمک می‌کند؛ تنظیمات نیز فقط با مستندات همان مدل تطبیق داده می‌شوند.",
+        "Describe whether the fault occurs at startup, during travel or while stopping, and whether restarting temporarily changes the symptom. Together with the model and code, this helps distinguish installation, motor, command and drive issues; settings must be checked against the documentation for that model.",
+    ),
+    "fuji": (
+        "هنگام ثبت درخواست، مدل کامل و عکس کد نمایش‌داده‌شده را بفرستید و توضیح دهید دستگاه در چه شرایطی از کار می‌افتد. تفاوت نسل‌ها و پیکربندی‌ها باعث می‌شود کدها و روش آزمون را بر اساس مشخصات همان واحد بررسی کنیم، نه صرفاً نام Fuji.",
+        "When requesting service, provide the full model and a photo of the displayed code, and describe the conditions under which the unit stops. Differences between generations and configurations mean codes and tests must be matched to the specific unit, not just the Fuji name.",
+    ),
+    "danfoss": (
+        "سابقهٔ خطا، مدل و نقشهٔ اتصال دستگاه برای بررسی اولیه مفید است. اگر توقف با تغییر بار یا فرمان ترمز هم‌زمان است، این موضوع را ذکر کنید تا شرایط کاری در ارزیابی درایو و اجزای بیرونی آن در نظر گرفته شود؛ کدها باید با منوال همان سری تفسیر شوند.",
+        "The fault history, model and wiring diagram are useful for an initial assessment. If a stop coincides with a load change or brake command, mention it so operating conditions are considered alongside the drive and external equipment; codes should be interpreted using the manual for that series.",
+    ),
+    "abb": (
+        "چون این برند در چند دستهٔ کاربردی پوشش داده می‌شود، ابتدا نوع دستگاه و محل استفاده مشخص می‌شود. اعلام مدل، کد، شرایط ورودی و خروجی و این‌که ایراد پیوسته است یا متناوب، کمک می‌کند بررسی متناسب با درایو آسانسوری، صنعتی یا خورشیدی انجام شود.",
+        "Because this brand is covered across several application categories, first identify the equipment type and where it is used. The model, code, input/output conditions and whether the issue is continuous or intermittent help tailor the assessment to an elevator, industrial or solar drive.",
+    ),
+    "inovance": (
+        "پیش از ارزیابی، مدل و توان درایو، کاربرد آن و اطلاعات پلاک موتور کنار هم ثبت می‌شوند؛ وجود خانواده‌های متفاوت به این معناست که کد یکسان می‌تواند زمینهٔ متفاوتی داشته باشد. گزارش زمان رخداد خطا و تغییرات اخیر در بار یا تنظیمات نیز در تشخیص اولیه اهمیت دارد.",
+        "Before assessment, record the drive model and rating, its application and the motor nameplate data; the range of product families means the same code can have different context. Fault timing and any recent load or setting changes are also useful for initial diagnosis.",
+    ),
+    "sbt": (
+        "برای بررسی کاربرد آسانسوری، مدل درایو و کنترلر متصل، کد خطا و شرح رفتار کابین هنگام بروز آن ثبت می‌شود. این داده‌ها کمک می‌کنند ارتباط میان فرمان‌ها و عملکرد موتور بررسی شود و آزمون نهایی با نوع سامانه هماهنگ باشد؛ تغییر پارامترها بدون شناخت مدل توصیه نمی‌شود.",
+        "For an elevator application, record the drive and connected controller models, the fault code and how the car behaves when it occurs. This helps assess the relationship between commands and motor operation and match the final test to the system; changing parameters without identifying the model is not recommended.",
+    ),
+    "monarch": (
+        "در خطاهای آسانسوری، تنها نمایشگر درایو کافی نیست؛ زمان توقف، تراز کابین، جهت حرکت و پیام‌های کنترلر نیز سرنخ هستند. ثبت این علائم پیش از پاک شدن خطا، ارزیابی ارتباط درایو با موتور و کنترلر را هدفمندتر می‌کند و از نسبت دادن عجولانهٔ هر مشکل حرکتی به درایو جلوگیری می‌کند.",
+        "For elevator faults, the drive display alone is not enough; stopping time, car leveling, travel direction and controller messages are also useful clues. Recording these symptoms before clearing the fault helps assess drive, motor and controller interactions and avoids attributing every motion issue to the drive.",
+    ),
+    "kyuma": (
+        "QMA در این وب‌سایت به‌عنوان برند درایو آسانسوری معرفی شده است. برای بررسی، از برچسب مدل و کد نمایشگر عکس بگیرید و زمان بروز خطا و رفتار حرکت را یادداشت کنید؛ مستندات همان مدل مبنای تفسیر کد و انتخاب آزمون پس از تعمیر خواهد بود.",
+        "QMA is presented on this site as an elevator-drive brand. Photograph the model label and display code, and note when the fault occurs and how the elevator moves; documentation for that model will guide code interpretation and post-repair testing.",
+    ),
+    "hpmont": (
+        "اگر خطا فقط در شرایط خاصی مانند شروع حرکت یا پس از چند بار کارکرد ظاهر می‌شود، همان الگو را ثبت کنید. مدل کامل، کد و ارتباط زمانی آن با فرمان‌ها برای تفکیک مشکل درایو از سیم‌کشی، موتور یا سامانهٔ کنترل مفید است؛ نتیجه نیز باید با همان پیکربندی نصب‌شده سنجیده شود.",
+        "If a fault appears only under certain conditions, such as startup or after repeated operation, record that pattern. The full model, code and its timing relative to commands help distinguish drive issues from wiring, motor or control-system issues; the result should be checked against the installed configuration.",
+    ),
+    "zilabeg": (
+        "در گزارش خرابی، مشخص کنید مشکل در استارت، حرکت پیوسته یا توقف رخ می‌دهد و آیا با صدای غیرعادی یا تغییر رفتار موتور همراه است. این شرح در کنار مدل و کد خطا، محدودهٔ بررسی را روشن‌تر می‌کند؛ پس از تعمیر نیز عملکرد دستگاه باید در شرایط کنترل‌شده ارزیابی شود.",
+        "In the fault report, note whether the issue occurs at startup, during travel or while stopping, and whether it comes with unusual noise or a change in motor behavior. This description, together with the model and code, narrows the assessment; operation should also be evaluated under controlled conditions after repair.",
+    ),
+    "growatt": (
+        "برای اینورتر خورشیدی، مدل، کد، زمان رخداد و وضعیت تولید سامانه را ثبت کنید و مشخص سازید دستگاه متصل به شبکه است یا امکانات دیگری دارد. بررسی داده‌های ورودی پنل و وضعیت شبکه به تفکیک افت تولید ناشی از شرایط بیرونی از ایراد احتمالی خود دستگاه کمک می‌کند؛ اندازه‌گیری بخش DC باید به فرد واجد صلاحیت سپرده شود.",
+        "For a solar inverter, record the model, code, timing and system production, and identify whether it is grid-connected or has other functions. PV-input data and grid conditions help distinguish external causes of low production from a possible unit fault; DC measurements should be left to qualified personnel.",
+    ),
+    "solarx": (
+        "مدل، آرایش پنل‌ها، وضعیت شبکه و وجود یا نبود باتری را در گزارش اولیه ذکر کنید؛ قابلیت باتری به همهٔ مدل‌ها قابل تعمیم نیست. اگر خطا در ساعات یا شرایط تابش مشخصی رخ می‌دهد، ثبت آن برای مقایسهٔ ورودی پنل و خروجی دستگاه مفید است. مدارهای خورشیدی ممکن است در روز برق‌دار باشند و نباید بدون صلاحیت بررسی شوند.",
+        "Include the model, PV-array layout, grid status and whether a battery is present in the initial report; battery functions do not apply to every model. If the fault occurs at particular times or irradiance conditions, recording that pattern helps compare PV input and inverter output. Solar circuits can remain energized in daylight and should not be examined without proper qualifications.",
+    ),
+    "voltronic": (
+        "در مدل‌های دارای باتری، نوع باتری و شرح نحوهٔ اتصال آن را هم اعلام کنید؛ سازگاری تنظیمات شارژ با مدل و باتری باید جداگانه تأیید شود. ثبت کد، زمان قطع خروجی و این‌که ایراد هنگام کار از پنل، باتری یا شبکه رخ می‌دهد، مسیر بررسی را دقیق‌تر می‌کند.",
+        "For battery-equipped models, also provide the battery type and how it is connected; charging-setting compatibility must be confirmed for the specific unit and battery. The code, output-disconnection timing and whether the issue occurs on PV, battery or grid operation help focus the assessment.",
+    ),
+    "sma": (
+        "برای گزارش افت تولید، علاوه بر کد خطا، زمان و شرایط تابش و وضعیت اتصال شبکه را ثبت کنید. مقایسهٔ داده‌های ورودی و خروجی با مدل دقیق دستگاه می‌تواند مشخص کند بررسی باید از آرایهٔ پنل و نصب آغاز شود یا از اینورتر؛ کار روی مدار DC باید توسط متخصص انجام شود.",
+        "For a low-production report, record irradiance conditions and grid status as well as the fault code. Comparing input and output data with the exact unit model helps determine whether to start with the PV array and installation or the inverter; DC-circuit work belongs to qualified specialists.",
+    ),
+    "fronius": (
+        "برای ارزیابی اولیه، مدل دقیق، گزارش خطا، شرایط تابش و وضعیت اتصال شبکه را ارائه کنید. اگر ایراد متناوب است، ساعت و شرایطی را که در آن تکرار می‌شود هم بنویسید؛ این اطلاعات به تفکیک عوامل نصب و شبکه از نقص احتمالی دستگاه کمک می‌کنند.",
+        "For an initial assessment, provide the exact model, fault report, irradiance conditions and grid status. If the issue is intermittent, note when and under what conditions it recurs; this helps distinguish installation and grid factors from a possible unit fault.",
+    ),
+    "huawei": (
+        "در کنار کد، وضعیت ارتباط دستگاه با سامانهٔ پایش و هرگونه تغییر اخیر در پنل‌ها یا شبکه را ثبت کنید. این موارد می‌توانند نشان دهند مشکل به ارتباطات یا شرایط بیرونی مربوط است یا نیاز به بررسی خود اینورتر دارد؛ برای نتیجه‌گیری، مدل و پیکربندی نصب باید مشخص باشند.",
+        "Along with the code, record monitoring-system connectivity and any recent changes to the PV array or grid. This can indicate whether the issue relates to communications or external conditions, or whether the inverter itself needs assessment; the model and installed configuration are needed to draw conclusions.",
+    ),
+    "sungrow": (
+        "برای مقایسهٔ افت تولید، گزارش زمانی تولید را با شرایط آب‌وهوا، دمای محیط و وضعیت شبکه همراه کنید. یک کد به‌تنهایی علت را مشخص نمی‌کند؛ بررسی باید با مدل، آرایش پنل و پیکربندی واقعی سامانه تطبیق داده شود تا مسیر PV، شبکه و دستگاه با هم اشتباه نشوند.",
+        "For production drops, provide time-based production data alongside weather, ambient-temperature and grid conditions. A code alone does not establish the cause; assessment must match the model, PV layout and actual system configuration so PV, grid and unit issues are not confused.",
+    ),
+    "goodwe": (
+        "ابتدا مشخص کنید دستگاه از چه نوعی است و چه تجهیزات جانبی، از جمله باتری یا سامانهٔ مدیریت آن، به آن متصل‌اند. سپس مدل و کد را با شرایط رخداد مقایسه می‌کنیم؛ بررسی ارتباطات و باتری فقط زمانی معنا دارد که در پیکربندی همان دستگاه وجود داشته باشد.",
+        "First identify the unit type and connected equipment, including any battery or battery-management system. The model and code can then be considered with the fault conditions; communication and battery checks apply only when those functions are part of that unit's configuration.",
+    ),
+    "solis": (
+        "در مشکل‌های متناوب، ثبت ساعت رخداد و وضعیت تابش و شبکه اهمیت ویژه دارد. اطلاعات آرایش رشته‌های پنل و پیام‌های دستگاه کنار مدل بررسی می‌شوند تا اثر نصب یا شبکه از ایراد احتمالی اینورتر تفکیک شود؛ سنجش مدارهای خورشیدی نیازمند رعایت الزامات ایمنی است.",
+        "For intermittent problems, recording the time and irradiance and grid conditions is especially useful. PV-string layout and device messages are reviewed with the model to distinguish installation or grid effects from a possible inverter fault; solar-circuit testing requires appropriate safety precautions.",
+    ),
+    "sofar": (
+        "در شرح مشکل مشخص کنید افت تولید، قطع اتصال شبکه یا خاموشی کامل رخ داده و کد در چه مرحله‌ای ظاهر شده است. مدل، داده‌های پنل و وضعیت شبکه به انتخاب مسیر بررسی کمک می‌کنند؛ توصیه یا تنظیمی که برای یک سری معتبر است نباید بدون بررسی به مدل دیگر تعمیم داده شود.",
+        "Describe whether the issue is low production, grid disconnection or a complete shutdown, and at what stage the code appears. The model, PV data and grid status help select an assessment path; advice or settings for one series should not be applied to another without verification.",
+    ),
+    "must": (
+        "برای دستگاه‌های باتری‌دار، مدل باتری و نحوهٔ استفاده از آن را همراه با کد اعلام کنید؛ در کاربرد پمپ خورشیدی نیز نوع موتور و شرایط بار مهم است. این اطلاعات کمک می‌کند بررسی به امکانات واقعی همان مدل محدود بماند و از فرض گرفتن قابلیت‌هایی که دستگاه ندارد جلوگیری شود.",
+        "For battery-equipped units, provide the battery model and how it is used along with the code; for solar-pump applications, motor type and load conditions also matter. This keeps the assessment specific to the unit's actual functions and avoids assuming capabilities it may not have.",
+    ),
+}
+
+BRAND_PROFILE_DATA = {
+    "siemens": {
+        "country_fa": "آلمان", "country_en": "Germany",
+        "models_fa": "SINAMICS V20، G120/G120C، G120X، S120 و خانواده‌های قدیمی‌تر MICROMASTER 420، 430 و 440.",
+        "models_en": "SINAMICS V20, G120/G120C, G120X, S120, and the older MICROMASTER 420, 430 and 440 families.",
+        "uses_fa": "از کنترل فن و پمپ تا ماشین‌آلات، اتوماسیون، سروو و سامانه‌های چندمحوره؛ انتخاب خانواده به توان و دقت کنترل موردنیاز بستگی دارد.",
+        "uses_en": "Applications range from fans and pumps to machinery, automation, servo and multi-axis systems; the family depends on power and control requirements.",
+        "faults_fa": "سناریوهای رایج عیب‌یابی شامل اضافه‌جریان هنگام شتاب یا بار سنگین، اضافه‌ولتاژ هنگام توقف سریع، افت ولتاژ ورودی، دمای بالا و خطاهای موتور یا ارتباط است. شماره و معنی کد میان خانواده‌ها و نسخه‌ها فرق می‌کند.",
+        "faults_en": "Common diagnostic scenarios include overcurrent during acceleration or heavy load, overvoltage during rapid stopping, low input voltage, overheating, and motor or communication faults. Codes vary by family and revision.",
+        "official_url": "https://www.siemens.com/global/en/products/automation/topic-areas/drive-technology.html",
+    },
+    "delta": {
+        "country_fa": "تایوان", "country_en": "Taiwan",
+        "models_fa": "VFD-EL، MS300/ME300، C2000، CP2000 و سری‌های کاربردی دیگر؛ VFD-B و VFD-VL از مدل‌های قدیمی‌ترند.",
+        "models_en": "VFD-EL, MS300/ME300, C2000, CP2000 and other application-specific families; VFD-B and VFD-VL are older series.",
+        "uses_fa": "ماشین‌آلات عمومی، بسته‌بندی و نساجی، فن و پمپ، کمپرسور، بارهای سنگین و برخی سامانه‌های آسانسوری.",
+        "uses_en": "General machinery, packaging and textile equipment, fans and pumps, compressors, heavy loads, and selected elevator systems.",
+        "faults_fa": "اضافه‌جریان معمولاً با شتاب‌گیری سریع، اتصال یا بار زیاد مطرح می‌شود؛ اضافه‌ولتاژ بیشتر هنگام کاهش سرعت و افت ولتاژ هنگام ناپایداری شبکه دیده می‌شود. اضافه‌بار، دمای بالا و خطای ارتباط نیز بسته به سری بررسی می‌شوند.",
+        "faults_en": "Overcurrent may be associated with rapid acceleration, a short circuit or heavy load; overvoltage is often assessed during deceleration and undervoltage during supply dips. Overload, overheating and communication faults depend on the series.",
+        "official_url": "https://www.delta-emea.com/en-GB/products/Inverters-AC-Motor-Drives",
+    },
+    "schneider": {
+        "country_fa": "فرانسه", "country_en": "France",
+        "models_fa": "Altivar ATV12/ATV320/ATV340 برای ماشین‌آلات و ATV630/ATV650/ATV930/ATV950 برای فرایندهای صنعتی؛ ATV71/ATV312 از خانواده‌های قدیمی‌ترند.",
+        "models_en": "Altivar ATV12/ATV320/ATV340 for machinery and ATV630/ATV650/ATV930/ATV950 for industrial processes; ATV71/ATV312 are older families.",
+        "uses_fa": "ماشین‌آلات، پمپ و فن، HVAC، فرایندهای پیوسته و برخی کاربردهای سنگین؛ انتخاب بین Altivar Machine و Process به بار و محیط بستگی دارد.",
+        "uses_en": "Machinery, pumps and fans, HVAC, continuous processes and selected heavy-duty applications; Machine vs Process selection depends on load and environment.",
+        "faults_fa": "OCF اضافه‌جریان، اضافه‌ولتاژ شبکه/باس، افت ولتاژ، اضافه‌بار موتور، دمای بالا و خطای داخلی از محورهای بررسی هستند. کدهای Altivar را باید با مدل کامل ATV و نسخهٔ دستگاه تطبیق داد.",
+        "faults_en": "Overcurrent (OCF), mains/DC-bus overvoltage, undervoltage, motor overload, overheating and internal faults are diagnostic areas. Altivar codes must be matched to the full ATV model and revision.",
+        "official_url": "https://www.se.com/ww/en/work/products/industrial-automation-control/variable-speed-drives/",
+    },
+    "yaskawa": {
+        "country_fa": "ژاپن", "country_en": "Japan",
+        "models_fa": "GA500، GA700/GA800، V1000/A1000 در نصب‌های قدیمی‌تر، و L1000A برای کاربرد آسانسوری.",
+        "models_en": "GA500, GA700/GA800, legacy V1000/A1000 installations, and L1000A for elevator applications.",
+        "uses_fa": "کنترل عمومی و سنگین موتور در ماشین‌آلات و خطوط تولید؛ L1000A برای آسانسورهای جدید و نوسازی‌شده طراحی شده است.",
+        "uses_en": "General and heavy-duty motor control in machinery and production lines; L1000A is designed for new and modernization elevator projects.",
+        "faults_fa": "اضافه‌جریان یا اتصال زمین هنگام راه‌اندازی/بار زیاد، اضافه‌ولتاژ پس از توقف سریع، افت ولتاژ تغذیه، اضافه‌بار موتور و دمای بالای درایو از محورهای معمول بررسی‌اند. کدهایی مانند oC، ov، Uv و oH در نسل‌های مختلف یکسان تفسیر نمی‌شوند.",
+        "faults_en": "Overcurrent or ground-fault trips at startup or heavy load, overvoltage after rapid stopping, supply undervoltage, motor overload and drive overheating are common diagnostic areas. Codes such as oC, ov, Uv and oH are not identical across generations.",
+        "official_url": "https://www.yaskawa.com/products/drives",
+    },
+    "ls": {
+        "country_fa": "کرهٔ جنوبی", "country_en": "South Korea",
+        "models_fa": "iG5A، G100، S100، H100، iS7 و iV5؛ برخی خانواده‌ها قدیمی‌اند و وضعیت تولیدشان باید با فهرست رسمی بررسی شود.",
+        "models_en": "iG5A, G100, S100, H100, iS7 and iV5; some are legacy families, so current production status should be checked with the manufacturer.",
+        "uses_fa": "درایوهای عمومی، فن و پمپ، ماشین‌آلات صنعتی و برخی سامانه‌های آسانسوری؛ کاربرد دقیق به مدل و کنترلر متصل وابسته است.",
+        "uses_en": "General drives, fans and pumps, industrial machinery and selected elevator systems; exact use depends on the model and connected controller.",
+        "faults_fa": "اضافه‌جریان یا اضافه‌بار با شتاب و بار مکانیکی زیاد، اضافه‌ولتاژ هنگام توقف، افت ولتاژ یا قطع فاز ورودی، داغی موتور/درایو و خطای اتصال موتور از موارد معمول بررسی هستند.",
+        "faults_en": "Overcurrent or overload during acceleration or high mechanical load, overvoltage during stopping, supply undervoltage or phase loss, motor/drive overheating and motor-connection faults are common diagnostic areas.",
+        "official_url": "https://www.ls-electric.com/",
+    },
+    "fuji": {
+        "country_fa": "ژاپن", "country_en": "Japan",
+        "models_fa": "FRENIC-Ace، MEGA، Mini و FRENIC-Lift؛ خانواده‌های HVAC و AQUA نیز برای کاربردهای تخصصی عرضه شده‌اند.",
+        "models_en": "FRENIC-Ace, MEGA, Mini and FRENIC-Lift; HVAC and AQUA families serve specialized applications.",
+        "uses_fa": "FRENIC-Ace و MEGA برای ماشین‌آلات و صنعت، FRENIC-Lift برای آسانسور و سری‌های HVAC/AQUA برای فن، پمپ و تأسیسات.",
+        "uses_en": "FRENIC-Ace and MEGA for machinery and industry, FRENIC-Lift for elevators, and HVAC/AQUA families for fans, pumps and building services.",
+        "faults_fa": "اضافه‌جریان هنگام استارت یا بار ناگهانی، خطای فاز خروجی، اضافه‌بار، دمای بالای هیت‌سینک/موتور و خطای اتصال زمین از مواردی هستند که بر اساس کد و مدل بررسی می‌شوند.",
+        "faults_en": "Overcurrent at startup or sudden load changes, output-phase faults, overload, heatsink/motor overtemperature and ground faults are assessed against the exact model and code.",
+        "official_url": "https://www.fujielectric.com/products/drives_inverters/ac_drives_lv/",
+    },
+    "danfoss": {
+        "country_fa": "دانمارک", "country_en": "Denmark",
+        "models_fa": "VLT FC 51، FC 280، FC 102، FC 202 و FC 302؛ در نسل‌های جدیدتر خانواده‌های iC2 و iC7 نیز ارائه شده‌اند.",
+        "models_en": "VLT FC 51, FC 280, FC 102, FC 202 and FC 302; newer portfolios also include iC2 and iC7 families.",
+        "uses_fa": "FC 102 برای HVAC، FC 202 برای آب و فاضلاب، FC 302 برای اتوماسیون و FC 51/280 برای ماشین‌آلات فشرده و عمومی.",
+        "uses_en": "FC 102 for HVAC, FC 202 for water and wastewater, FC 302 for automation, and FC 51/280 for compact and general machinery.",
+        "faults_fa": "خطاهای اضافه‌جریان/اضافه‌بار هنگام شتاب یا بار زیاد، اضافه‌ولتاژ در کاهش سرعت، افت ولتاژ شبکه، گرمای بیش‌ازحد و قطع ارتباط با PLC از سناریوهای معمول‌اند؛ کدها به سری و پیکربندی وابسته‌اند.",
+        "faults_en": "Overcurrent/overload during acceleration or heavy load, overvoltage during deceleration, mains undervoltage, overheating and PLC communication loss are common scenarios; codes depend on series and configuration.",
+        "official_url": "https://www.danfoss.com/en/products/dds/low-voltage-drives/",
+    },
+    "abb": {
+        "country_fa": "سوئیس (مرکز شرکت؛ تولید در کشورهای مختلف)", "country_en": "Switzerland (company headquarters; manufacturing is international)",
+        "models_fa": "ACS180/380 برای ماشین‌آلات، ACS580 برای کاربرد عمومی، ACS880 برای کنترل پیشرفته و ACH/ACQ برای برخی کاربردهای HVAC و آب.",
+        "models_en": "ACS180/380 for machinery, ACS580 for general purpose, ACS880 for advanced control, and ACH/ACQ families for selected HVAC and water applications.",
+        "uses_fa": "ماشین‌آلات، پمپ و فن، HVAC، فرایندهای صنعتی و در برخی پروژه‌ها محرکه‌های آسانسوری یا خورشیدی؛ نام خانواده را با پلاک دستگاه تطبیق دهید.",
+        "uses_en": "Machinery, pumps and fans, HVAC, industrial processes and selected elevator or solar projects; verify the family from the unit nameplate.",
+        "faults_fa": "اضافه‌جریان/اضافه‌بار، اضافه‌ولتاژ باس DC هنگام توقف، افت ولتاژ شبکه، دمای بالا، خطای زمین و قطع فیلدباس از محورهای بررسی هستند. کدهای ACS قدیمی و جدید می‌توانند متفاوت باشند.",
+        "faults_en": "Overcurrent/overload, DC-bus overvoltage during stopping, mains undervoltage, overheating, earth faults and fieldbus loss are diagnostic areas. ACS code formats vary between older and newer families.",
+        "official_url": "https://new.abb.com/drives",
+    },
+    "inovance": {
+        "country_fa": "چین", "country_en": "China",
+        "models_fa": "Goodrive GD10، GD20، GD200A، GD350 و GD100-PV؛ برای آسانسور نیز خانواده‌های کنترل/درایو یکپارچه عرضه می‌شوند.",
+        "models_en": "Goodrive GD10, GD20, GD200A, GD350 and GD100-PV; integrated elevator control/drive families are also offered.",
+        "uses_fa": "اتوماسیون صنعتی، ماشین‌آلات، پمپ خورشیدی و آسانسور؛ خانوادهٔ دقیق باید با نوع موتور، بار و شیوهٔ کنترل انتخاب شود.",
+        "uses_en": "Industrial automation, machinery, solar pumping and elevators; the exact family depends on motor type, load and control method.",
+        "faults_fa": "کدهای OC هنگام شتاب‌گیری، کاهش سرعت یا کار با بار زیاد، خطاهای افت/اضافه‌ولتاژ، اضافه‌بار، دمای بالا، قطع فاز و خطای ارتباط از نمونه‌های رایج‌اند؛ برای مثال OC1/OC2/OC3 در برخی خانواده‌ها زمان رخداد متفاوتی را نشان می‌دهند.",
+        "faults_en": "OC trips during acceleration, deceleration or heavy load, voltage faults, overload, overheating, phase loss and communication errors are common examples; in some families OC1/OC2/OC3 distinguish operating stages.",
+        "official_url": "https://www.inovance.eu/",
+    },
+    "sbt": {
+        "country_fa": "ایران؛ تولیدکنندهٔ ایرانی تجهیزات کنترل و درایو", "country_en": "Iran; an Iranian manufacturer of control and drive equipment",
+        "models_fa": "درایوهای آسانسوری L450 در نسخه‌ها و توان‌های مختلف و خانوادهٔ L1000 در منابع رسمی شرکت معرفی شده‌اند؛ مدل دقیق را از پلاک بخوانید.",
+        "models_en": "The manufacturer lists L450 elevator-drive variants and the L1000 family in its official materials; confirm the exact model from the nameplate.",
+        "uses_fa": "درایو آسانسوری برای موتورهای القایی و PM؛ شرکت همچنین کاربردهای صنعتی، پمپ، فن و اتوماسیون را در سبد خود معرفی می‌کند.",
+        "uses_en": "Elevator drives for induction and PM motors; the company also lists industrial, pump, fan and automation applications.",
+        "faults_fa": "در کاربرد آسانسوری، خطاهای اضافه‌جریان، اضافه‌ولتاژ هنگام توقف، افت ولتاژ، فیدبک/انکودر، فرمان ترمز و ارتباط با کنترلر باید با وضعیت حرکت کابین و مدل درایو سنجیده شوند؛ این فهرست آمار رسمی خرابی نیست.",
+        "faults_en": "For elevator applications, overcurrent, stopping overvoltage, undervoltage, feedback/encoder, brake-command and controller-communication issues should be considered with car behavior and the drive model; this is not a statistical failure ranking.",
+        "official_url": "https://sbtelectric.com/about-us?lang=en",
+    },
+    "monarch": {
+        "country_fa": "چین؛ خانوادهٔ محصولات آسانسوری وابسته به Inovance", "country_en": "China; the elevator product family is associated with Inovance",
+        "models_fa": "NICE100+، NICE1000+، NICE3000+ و NICE900 برای کنترل/درایو آسانسور و اپراتور درب؛ کاربرد هر مدل متفاوت است.",
+        "models_en": "NICE100+, NICE1000+, NICE3000+ and NICE900 for elevator control/drive and door-operator applications; each model has a distinct role.",
+        "uses_fa": "کنترل یکپارچهٔ حرکت آسانسور، نوسازی سامانه‌های قدیمی، کنترل گروهی در مدل‌های پشتیبانی‌شده و اپراتور درب.",
+        "uses_en": "Integrated elevator motion control, modernization of older systems, supported group-control configurations and door operation.",
+        "faults_fa": "خطاهای فیدبک/انکودر، اضافه‌جریان هنگام حرکت یا شتاب‌گیری، اضافه‌ولتاژ در توقف، تراز نشدن و خطای ارتباط کنترلر از موارد قابل بررسی‌اند؛ علائم کابین و تاریخچهٔ کنترلر کنار کد درایو اهمیت دارند.",
+        "faults_en": "Feedback/encoder faults, overcurrent during travel or acceleration, stopping overvoltage, leveling issues and controller communication faults may be assessed; car symptoms and controller history matter alongside the drive code.",
+        "official_url": "https://www.inovance.eu/products/elevator-and-escalator-solutions",
+    },
+    "kyuma": {
+        "country_fa": "چین؛ شرکت QMA Electric در شانگهای معرفی شده است", "country_en": "China; QMA Electric identifies its business in Shanghai",
+        "models_fa": "Q7000 برای آسانسور و پله‌برقی؛ کاتالوگ QMA همچنین A700، A900، A1000 و Q9000 را معرفی می‌کند. کدهای جدول پایین مشخصاً برای A1000 هستند.",
+        "models_en": "Q7000 for elevators and escalators; QMA also lists A700, A900, A1000 and Q9000. The fault table below is specifically for A1000.",
+        "uses_fa": "درایوهای عمومی و ویژهٔ آسانسور/پله‌برقی؛ سازگاری مدل با موتور، انکودر و کنترلر نصب‌شده باید بررسی شود.",
+        "uses_en": "General-purpose and elevator/escalator drives; compatibility with the installed motor, encoder and controller must be checked.",
+        "faults_fa": "کد یکسان در مدل‌های QMA الزاماً معنای یکسان ندارد. اضافه‌جریان، خطای فیدبک یا ارتباط، اضافه‌ولتاژ در توقف و خطاهای ورودی/خروجی از محورهای عیب‌یابی‌اند و باید با منوال همان مدل تطبیق داده شوند.",
+        "faults_en": "The same code need not mean the same thing across QMA models. Overcurrent, feedback or communication faults, stopping overvoltage and input/output issues are diagnostic areas to verify against the exact manual.",
+        "official_url": "https://www.usqma.com/en/",
+    },
+    "hpmont": {
+        "country_fa": "چین؛ Shenzhen HPMont Technology", "country_en": "China; Shenzhen HPMont Technology",
+        "models_fa": "HD07-S، HD09، HD20، HD30 و HD50 برای درایوهای عمومی؛ HD5L و خانواده‌های MONT برای آسانسور و HD5E برای پله‌برقی.",
+        "models_en": "HD07-S, HD09, HD20, HD30 and HD50 general drives; HD5L and MONT families for elevators, and HD5E for escalators.",
+        "uses_fa": "از فن، پمپ، جرثقیل و ماشین‌آلات تا کنترل آسانسور و پله‌برقی؛ ظرفیت و نوع فیدبک باید با مدل دقیق تطبیق داده شود.",
+        "uses_en": "From fans, pumps, cranes and machinery to elevator and escalator control; rating and feedback type must match the exact model.",
+        "faults_fa": "اضافه‌جریان در شتاب یا بار زیاد، اضافه‌ولتاژ در توقف، خطای فیدبک/انکودر، دمای بالا و اختلال ورودی‌های کنترل از موارد بررسی‌اند. علائم آسانسور را با کد ثبت کنید و معنی کد را از منوال همان خانواده بخوانید.",
+        "faults_en": "Overcurrent during acceleration or heavy load, stopping overvoltage, feedback/encoder faults, overheating and control-input issues are diagnostic areas. Record elevator symptoms with the code and use the manual for that family.",
+        "official_url": "https://www.hpmont.com.hk/product.html",
+    },
+    "zilabeg": {
+        "country_fa": "آلمان", "country_en": "Germany",
+        "models_fa": "ZAdyn4C، ZAdyn4Bplus و ZAdynpro برای کنترل موتور آسانسور؛ خانواده‌های ZAtop و ZAsyn نیز در سبد محرکهٔ آسانسور این شرکت هستند.",
+        "models_en": "ZAdyn4C, ZAdyn4Bplus and ZAdynpro elevator drives; ZAtop and ZAsyn are also part of the company's elevator-drive portfolio.",
+        "uses_fa": "کنترل دقیق سرعت و تراز آسانسورهای کششی، موتورهای سنکرون و آسنکرون و پروژه‌های نوسازی؛ برخی سامانه‌ها بازیابی انرژی هم دارند.",
+        "uses_en": "Precise speed and leveling control for traction elevators, synchronous and asynchronous motors, and modernization projects; some systems include energy recovery.",
+        "faults_fa": "خطای انکودر/فیدبک می‌تواند با تراز نامنظم یا حرکت ناپایدار همراه شود؛ اضافه‌جریان، اضافه‌ولتاژ هنگام حرکت احیاکننده و خطای ترمز نیز بر اساس مدل بررسی می‌شوند.",
+        "faults_en": "Encoder/feedback faults may coincide with irregular leveling or motion; overcurrent, regenerative overvoltage and brake-related faults are assessed for the exact model.",
+        "official_url": "https://www.ziehl-abegg.com/en-ie/products/zadyn-frequency-inverter",
+    },
+    "growatt": {
+        "country_fa": "چین", "country_en": "China",
+        "models_fa": "MIC و MIN برای برخی سامانه‌های کوچک، MOD و MID برای سه‌فاز، MAX برای توان‌های تجاری/نیروگاهی و SPF/SPH/WIT در خانواده‌های مستقل یا هیبرید.",
+        "models_en": "MIC and MIN for selected smaller systems, MOD and MID three-phase families, MAX for commercial/utility applications, and SPF/SPH/WIT off-grid or hybrid families.",
+        "uses_fa": "نیروگاه متصل به شبکه، سامانهٔ مسکونی، ذخیره‌سازی باتری و برق مستقل؛ پشتیبانی باتری و آرایش MPPT به پسوند و مدل بستگی دارد.",
+        "uses_en": "Grid-connected plants, residential systems, battery storage and off-grid power; battery support and MPPT layout depend on the exact suffix and model.",
+        "faults_fa": "خطاهای شبکه (ولتاژ/فرکانس)، افت یا عدم تطابق ورودی PV، خطای عایقی/زمین، دمای بالا و قطع ارتباط با پایش از سناریوهای رایج هستند؛ افت تولید گاهی از سایه یا نصب است نه خود اینورتر.",
+        "faults_en": "Grid voltage/frequency faults, low or mismatched PV input, insulation/ground faults, overheating and monitoring communication loss are common scenarios; low production may originate from shading or installation, not the inverter.",
+        "official_url": "https://www.growatt.com/",
+    },
+    "solarx": {
+        "country_fa": "چین؛ SolaX Power در هانگژو بنیان‌گذاری شده است", "country_en": "China; SolaX Power was founded in Hangzhou",
+        "models_fa": "X1-Mini/Boost و X1-Hybrid برای برخی کاربردهای تک‌فاز؛ X3-Pro/Mega/Forth و X3-Hybrid/Ultra برای سه‌فاز و کاربردهای بزرگ‌تر.",
+        "models_en": "X1-Mini/Boost and X1-Hybrid for selected single-phase applications; X3-Pro/Mega/Forth and X3-Hybrid/Ultra for three-phase and larger systems.",
+        "uses_fa": "اینورترهای متصل به شبکه، هیبرید و ذخیره‌ساز خانگی و تجاری؛ وجود باتری، پشتیبان اضطراری و تعداد MPPT با مدل و نسل دستگاه تغییر می‌کند.",
+        "uses_en": "Grid-tied, hybrid and residential/commercial storage systems; battery, backup and MPPT functions vary by model and generation.",
+        "faults_fa": "خطاهای شبکه، ولتاژ یا جریان ورودی PV، عایقی زمین، دمای بالا و ارتباط باتری/BMS در مدل‌های مربوط از محورهای بررسی‌اند. رویدادهای مربوط به باتری فقط در مدل‌های سازگار معنا دارند.",
+        "faults_en": "Grid faults, PV input voltage/current, insulation/ground, overheating and battery/BMS communication are diagnostic areas on applicable models. Battery events apply only to compatible units.",
+        "official_url": "https://www.solaxpower.com/",
+    },
+    "voltronic": {
+        "country_fa": "تایوان؛ دفتر مرکزی در تایپه و تولید در چند کشور", "country_en": "Taiwan; headquartered in Taipei with manufacturing across multiple countries",
+        "models_fa": "محصولات شناخته‌شده با نام Axpert شامل VM، MKS، King و MAX هستند؛ Voltronic در وب‌سایت رسمی خود مدل کسب‌وکار ODM را توضیح می‌دهد و نام/برند نهایی برخی محصولات ممکن است با سفارش‌دهنده فرق کند.",
+        "models_en": "Known Axpert product families include VM, MKS, King and MAX; Voltronic describes its business as ODM, so final branding can vary by customer and order.",
+        "uses_fa": "سانورتر و اینورتر/شارژر مستقل یا هیبرید برای سامانه‌های باتری‌دار؛ ولتاژ باتری، ورودی پنل، شارژر و امکانات موازی به مدل وابسته‌اند.",
+        "uses_en": "Off-grid or hybrid inverter-chargers for battery systems; battery voltage, PV input, charger and parallel functions vary by model.",
+        "faults_fa": "خطاهای باتری کم‌ولتاژ، اضافه‌بار خروجی، دمای بالا، ورودی PV خارج از محدوده و شبکه/ژنراتور نامناسب از سناریوهای معمول‌اند؛ مدل دقیق و وضعیت باتری برای تفسیر پیام لازم است.",
+        "faults_en": "Low-battery voltage, output overload, overheating, out-of-range PV input and unsuitable grid/generator supply are common scenarios; the exact model and battery state are needed to interpret messages.",
+        "official_url": "https://voltronicpower.com/en-US",
+    },
+    "sma": {
+        "country_fa": "آلمان", "country_en": "Germany",
+        "models_fa": "Sunny Boy، Sunny Tripower/Tripower X، Sunny Tripower CORE، Sunny Highpower و Sunny Island/Storage.",
+        "models_en": "Sunny Boy, Sunny Tripower/Tripower X, Sunny Tripower CORE, Sunny Highpower and Sunny Island/Storage.",
+        "uses_fa": "سامانه‌های خانگی تک‌فاز و سه‌فاز، پروژه‌های تجاری/نیروگاهی و ذخیره‌ساز یا برق مستقل؛ قابلیت‌ها با نسل دستگاه تغییر می‌کنند.",
+        "uses_en": "Single- and three-phase residential systems, commercial/utility projects and storage or off-grid systems; features vary by generation.",
+        "faults_fa": "خطای شبکه، ولتاژ DC یا عایقی PV، دمای بالا، فن/تهویه و ارتباطات از موارد بررسی‌اند. هشدار تولید پایین ممکن است از سایه، رشتهٔ پنل یا شبکه باشد؛ کد دقیق و گزارش دستگاه را بررسی کنید.",
+        "faults_en": "Grid, PV DC voltage or insulation, overheating, fan/ventilation and communication faults are diagnostic areas. Low-production alerts can relate to shading, PV strings or the grid; use the exact code and device log.",
+        "official_url": "https://www.sma.de/en/products",
+    },
+    "fronius": {
+        "country_fa": "اتریش", "country_en": "Austria",
+        "models_fa": "Primo و Symo، نسل‌های GEN24، Verto و Tauro؛ خانوادهٔ انتخابی به تک‌فاز/سه‌فاز بودن و اندازهٔ پروژه بستگی دارد.",
+        "models_en": "Primo and Symo, GEN24 generations, Verto and Tauro; selection depends on phase configuration and project scale.",
+        "uses_fa": "سامانه‌های خانگی، تجاری و نیروگاهی؛ برخی نسل‌های GEN24 قابلیت اتصال ذخیره‌ساز یا پشتیبان دارند که باید برای مدل مشخص بررسی شود.",
+        "uses_en": "Residential, commercial and utility systems; selected GEN24 models support storage or backup functions that must be verified for the exact unit.",
+        "faults_fa": "خطاهای اتصال شبکه، ورودی رشته‌های PV، عایقی/زمین، دمای بالا و ارتباط با پایش از موارد قابل بررسی هستند. افت تولید را باید با تابش، پیکربندی پنل و گزارش رویداد تطبیق داد.",
+        "faults_en": "Grid connection, PV-string input, insulation/ground, overheating and monitoring communication faults are diagnostic areas. Low production should be compared with irradiance, PV configuration and the event log.",
+        "official_url": "https://www.fronius.com/en/solar-energy/installers-partners/products-solutions",
+    },
+    "huawei": {
+        "country_fa": "چین", "country_en": "China",
+        "models_fa": "خانواده‌های SUN2000 برای خانه، کسب‌وکار و نیروگاه؛ سری‌ها و پسوندهای L/M/MB/MAP و توان نامی، نسل و امکانات را مشخص می‌کنند.",
+        "models_en": "SUN2000 families for residential, commercial and utility systems; L/M/MB/MAP suffixes and ratings identify different generations and functions.",
+        "uses_fa": "اینورترهای رشته‌ای و برخی سامانه‌های ذخیره‌ساز/هیبرید، پایش FusionSolar و تجهیزات بهینه‌ساز در پیکربندی‌های سازگار.",
+        "uses_en": "String inverters and selected storage/hybrid systems, FusionSolar monitoring and optimizers in compatible configurations.",
+        "faults_fa": "خطاهای شبکه، مقاومت عایقی پنل، قوس DC/AFCI، ورودی رشته‌ها، دمای بالا و ارتباط با پایش از سناریوهای بررسی‌اند؛ سازگاری باتری و بهینه‌ساز را باید با مدل دقیق کنترل کرد.",
+        "faults_en": "Grid, PV insulation resistance, DC arc/AFCI, string input, overheating and monitoring communication faults are diagnostic scenarios; battery and optimizer compatibility must be checked by exact model.",
+        "official_url": "https://solar.huawei.com/en",
+    },
+    "sungrow": {
+        "country_fa": "چین", "country_en": "China",
+        "models_fa": "SG و CX/HX برای متصل به شبکه، SH برای هیبرید و ذخیره‌ساز و خانواده‌های مرکزی برای پروژه‌های بزرگ؛ نام و توان سری‌ها به نسل وابسته است.",
+        "models_en": "SG and CX/HX grid-tied families, SH hybrid/storage families and central inverters for large projects; series names and ratings vary by generation.",
+        "uses_fa": "سامانه‌های خانگی و تجاری تا نیروگاه‌های بزرگ و ذخیره‌ساز؛ آرایش MPPT، باتری و پایش باید با مدل و نقشهٔ نیروگاه تطبیق داده شود.",
+        "uses_en": "Residential and commercial systems through utility-scale plants and storage; MPPT layout, battery and monitoring must match the unit and plant design.",
+        "faults_fa": "خطای شبکه، عایقی/زمین PV، ورودی رشته یا MPPT، دمای بالا و ارتباطات از محورهای معمول تشخیص هستند. تغییر تابش و کیفیت شبکه نیز می‌تواند علت هشدار یا افت تولید باشد.",
+        "faults_en": "Grid, PV insulation/ground, string or MPPT input, overheating and communication faults are common diagnostic areas. Irradiance changes and grid quality can also trigger alerts or low production.",
+        "official_url": "https://www.sungrowpower.com/en",
+    },
+    "goodwe": {
+        "country_fa": "چین", "country_en": "China",
+        "models_fa": "DNS و XS برای برخی مدل‌های خانگی، SDT و SMT برای سه‌فاز، HT برای توان تجاری و ES/EH/ET برای خانواده‌های ذخیره‌ساز و هیبرید.",
+        "models_en": "DNS and XS for selected residential units, SDT and SMT three-phase families, HT commercial units, and ES/EH/ET storage and hybrid families.",
+        "uses_fa": "سامانه‌های خانگی تا تجاری و نیروگاهی؛ پیکربندی شبکه، باتری و BMS در مدل‌های مختلف یکسان نیست.",
+        "uses_en": "Residential through commercial and utility systems; grid, battery and BMS configurations differ across models.",
+        "faults_fa": "خطاهای شبکه، ورودی PV، عایقی، اضافه‌بار یا دمای بالا و ارتباط باتری/BMS در مدل‌های مربوط از موارد بررسی‌اند. پیش از نتیجه‌گیری باید مشخص شود مدل آنگرید، هیبرید یا مستقل است.",
+        "faults_en": "Grid, PV input, insulation, overload or overheating and battery/BMS communication faults on applicable models are diagnostic areas. First identify whether the unit is grid-tied, hybrid or off-grid.",
+        "official_url": "https://en.goodwe.com/",
+    },
+    "solis": {
+        "country_fa": "چین؛ شرکت Ginlong در نینگبو تأسیس شد", "country_en": "China; Ginlong was established in Ningbo",
+        "models_fa": "خانواده‌های S5 و S6 برای اینورترهای رشته‌ای و هیبرید، همراه با سری‌های سه‌فاز تجاری و نیروگاهی.",
+        "models_en": "S5 and S6 string and hybrid inverter families, alongside three-phase commercial and utility-scale series.",
+        "uses_fa": "سامانه‌های متصل به شبکهٔ مسکونی و تجاری، ذخیره‌ساز و نیروگاه؛ ورودی‌ها و امکانات باتری به شماره‌مدل و منطقهٔ عرضه بستگی دارد.",
+        "uses_en": "Residential and commercial grid-tied systems, storage and utility plants; inputs and battery functions depend on model and regional variant.",
+        "faults_fa": "ولتاژ/فرکانس شبکه، عایقی PV، اضافه‌جریان، خطای رشته یا MPPT، دمای بالا و قطع ارتباط پایش از موارد معمول بررسی‌اند؛ زمان رخداد و شرایط تابش کمک‌کننده است.",
+        "faults_en": "Grid voltage/frequency, PV insulation, overcurrent, string or MPPT faults, overheating and monitoring loss are common diagnostic areas; timing and irradiance conditions are useful context.",
+        "official_url": "https://www.solisinverters.com/",
+    },
+    "sofar": {
+        "country_fa": "چین؛ دفتر مرکزی در شنژن", "country_en": "China; headquartered in Shenzhen",
+        "models_fa": "سری‌های تک‌فاز TL/KTLM-G3، سه‌فاز KTLX-G3/G4 و خانواده‌های هیبرید/ذخیره‌ساز HYD و BTS.",
+        "models_en": "Single-phase TL/KTLM-G3, three-phase KTLX-G3/G4 and hybrid/storage HYD and BTS families.",
+        "uses_fa": "اینورتر رشته‌ای خانگی و تجاری، سامانه‌های هیبرید و ذخیره‌ساز؛ سازگاری باتری و نسخهٔ کد شبکه باید بر اساس مدل و بازار هدف تأیید شود.",
+        "uses_en": "Residential and commercial string inverters, hybrid systems and storage; battery compatibility and grid-code version must be confirmed by model and market.",
+        "faults_fa": "خطاهای شبکه، ورودی PV، عایقی، اضافه‌جریان، دما و ارتباطات از سناریوهای بررسی‌اند. قطع هنگام اتصال شبکه یا افت تولید باید با کد، زمان رخداد و وضعیت رشته‌های پنل تطبیق داده شود.",
+        "faults_en": "Grid, PV input, insulation, overcurrent, temperature and communication faults are diagnostic scenarios. Grid-connection trips or low production should be matched with the code, timing and PV-string conditions.",
+        "official_url": "https://www.sofarsolar.com/",
+    },
+    "must": {
+        "country_fa": "چین؛ شرکت MUST در شنژن فعالیت دارد", "country_en": "China; MUST operates from Shenzhen",
+        "models_fa": "PV1800، PV1900، PV5000 و PH1800/PH1900 برای اینورتر/شارژر؛ سری SP برای پمپاژ خورشیدی و PH1100 برای برخی ذخیره‌سازها.",
+        "models_en": "PV1800, PV1900, PV5000 and PH1800/PH1900 inverter-chargers; SP solar-pumping drives and PH1100 storage families.",
+        "uses_fa": "برق مستقل و هیبرید باتری‌دار، برق اضطراری و پمپ خورشیدی؛ سازگاری ولتاژ باتری، شارژر و ورودی PV به نسخهٔ دستگاه وابسته است.",
+        "uses_en": "Battery-based off-grid and hybrid power, backup supply and solar pumping; battery voltage, charger and PV input depend on the unit variant.",
+        "faults_fa": "افت ولتاژ باتری، اضافه‌بار، دمای بالا، محدودیت ورودی پنل و خطای شارژ/ارتباط باتری از موارد بررسی‌اند. نشانه‌ها باید با ولتاژ نامی باتری و بار متصل به دستگاه سنجیده شوند.",
+        "faults_en": "Low battery voltage, overload, overheating, PV-input limits and battery charge/communication faults are diagnostic areas. Symptoms should be assessed against battery rating and connected load.",
+        "official_url": "https://www.mustpower.com/",
+    },
+}
+
+BRAND_MODEL_TABLES = {
+    slug: {"fa": profile["models_fa"], "en": profile["models_en"]}
+    for slug, profile in BRAND_PAGE_GUIDES.items()
+}
+BRAND_MODEL_TABLES.update({
+    "yaskawa": {
+        "fa": [("L1000A", "آسانسور", "درایو اختصاصی آسانسور و نوسازی"), ("GA500", "ماشین‌آلات عمومی", "درایو فشرده برای موتورهای صنعتی"), ("GA700 / GA800", "اتوماسیون صنعتی", "کنترل عمومی و پیشرفته" )],
+        "en": [("L1000A", "Elevators", "Dedicated elevator drive and modernization"), ("GA500", "General machinery", "Compact drive for industrial motors"), ("GA700 / GA800", "Industrial automation", "General and advanced motor control")],
+    },
+    "ls": {
+        "fa": [("iG5A / G100", "ماشین‌آلات عمومی", "کاربری عمومی و فشرده"), ("S100 / iS7", "صنعت و ماشین‌سازی", "درایو استاندارد تا کنترل پیشرفته"), ("H100", "فن و پمپ", "کاربردهای تهویه و تأسیسات"), ("iV5", "محرکه و آسانسور", "درایو برداری؛ مدل دقیق را بررسی کنید")],
+        "en": [("iG5A / G100", "General machinery", "General-purpose compact applications"), ("S100 / iS7", "Industry and machinery", "Standard through advanced control"), ("H100", "Fans and pumps", "HVAC and building services"), ("iV5", "Drive systems and elevators", "Vector drive; verify the exact variant")],
+    },
+    "fuji": {
+        "fa": [("FRENIC-Lift", "آسانسور", "درایو اختصاصی کنترل حرکت آسانسور"), ("FRENIC-Ace", "ماشین‌آلات عمومی", "فن، پمپ و تجهیزات صنعتی"), ("FRENIC-MEGA", "صنعت سنگین", "کاربری‌های صنعتی با نیاز کنترلی بالاتر"), ("FRENIC-Mini", "ماشین‌آلات کوچک", "کاربردهای عمومی و کم‌حجم")],
+        "en": [("FRENIC-Lift", "Elevators", "Dedicated elevator-motion drive"), ("FRENIC-Ace", "General machinery", "Fans, pumps and industrial equipment"), ("FRENIC-MEGA", "Heavy industry", "Industrial applications requiring higher control performance"), ("FRENIC-Mini", "Small machinery", "Compact general-purpose applications")],
+    },
+    "danfoss": {
+        "fa": [("VLT FC 51 / FC 280", "ماشین‌آلات عمومی", "درایوهای فشرده برای تجهیزات و ماشین‌ها"), ("VLT FC 102", "HVAC", "فن، پمپ و کمپرسورهای تأسیساتی"), ("VLT FC 202", "آب و فاضلاب", "پمپ‌ها و فرایندهای آبی"), ("VLT FC 302", "اتوماسیون صنعتی", "کنترل حرکت و فرایندهای صنعتی")],
+        "en": [("VLT FC 51 / FC 280", "General machinery", "Compact drives for equipment and machines"), ("VLT FC 102", "HVAC", "Building fans, pumps and compressors"), ("VLT FC 202", "Water and wastewater", "Pumping and water processes"), ("VLT FC 302", "Industrial automation", "Motion control and industrial processes")],
+    },
+    "abb": {
+        "fa": [("ACS180 / ACS380", "ماشین‌آلات", "درایوهای فشرده برای سازندگان ماشین"), ("ACS580 / ACH580", "عمومی و HVAC", "کاربرد عمومی، فن و پمپ"), ("ACS880", "صنعت و فرایند", "کنترل پیشرفته و کاربردهای سنگین")],
+        "en": [("ACS180 / ACS380", "Machinery", "Compact drives for machine builders"), ("ACS580 / ACH580", "General purpose and HVAC", "General applications, fans and pumps"), ("ACS880", "Industry and process", "Advanced control and demanding applications")],
+    },
+    "sbt": {
+        "fa": [("L450S", "آسانسور", "نسخهٔ تک‌فاز؛ توان و سازگاری را از پلاک کنترل کنید"), ("L450N / L450U", "آسانسور", "نسخه‌های سه‌فاز در چند توان"), ("L1000", "آسانسور", "خانوادهٔ درایو آسانسوری در منابع شرکت")],
+        "en": [("L450S", "Elevators", "Single-phase variant; verify rating and compatibility on the nameplate"), ("L450N / L450U", "Elevators", "Three-phase variants in multiple ratings"), ("L1000", "Elevators", "Elevator-drive family listed in company materials")],
+    },
+    "monarch": {
+        "fa": [("NICE100+ / NICE1000+", "آسانسور", "کنترل/درایو یکپارچه برای برخی سامانه‌ها"), ("NICE300+ / NICE3000+", "آسانسور", "کنترل حرکت و درایو یکپارچه"), ("NICE900", "اپراتور درب", "کنترل درب آسانسور")],
+        "en": [("NICE100+ / NICE1000+", "Elevators", "Integrated control/drive for selected systems"), ("NICE300+ / NICE3000+", "Elevators", "Integrated motion control and drive"), ("NICE900", "Door operator", "Elevator-door control")],
+    },
+    "kyuma": {
+        "fa": [("Q7000", "آسانسور و پله‌برقی", "خانوادهٔ ویژهٔ محرکهٔ آسانسوری/پله‌برقی"), ("A700", "ماشین‌آلات کوچک", "درایو برداری فشرده"), ("A900 / Q9000", "کاربری عمومی", "درایوهای عمومی؛ مدل دقیق را با سازنده تطبیق دهید"), ("A1000", "کنترل برداری عمومی", "کدهای خطای جدول این صفحه مربوط به این سری است")],
+        "en": [("Q7000", "Elevators and escalators", "Dedicated elevator/escalator drive family"), ("A700", "Small machinery", "Compact vector drive"), ("A900 / Q9000", "General purpose", "General drives; verify exact model with the manufacturer"), ("A1000", "General vector control", "Fault table on this page applies to this series")],
+    },
+    "hpmont": {
+        "fa": [("HD07-S / HD09", "ماشین‌آلات سبک", "درایوهای کوچک و عمومی"), ("HD30 / HD50", "صنعت و ماشین‌آلات", "کنترل برداری برای بارها و توان‌های متنوع"), ("HD5L / MONT72", "آسانسور", "خانواده‌های کنترل و محرکهٔ آسانسور"), ("HD5E", "پله‌برقی", "کنترل یکپارچهٔ پله‌برقی")],
+        "en": [("HD07-S / HD09", "Light machinery", "Small general-purpose drives"), ("HD30 / HD50", "Industry and machinery", "Vector control across varied loads and ratings"), ("HD5L / MONT72", "Elevators", "Elevator control and drive families"), ("HD5E", "Escalators", "Integrated escalator control")],
+    },
+    "zilabeg": {
+        "fa": [("ZAdyn4C", "آسانسور", "کنترل سرعت موتور آسانسور"), ("ZAdyn4Bplus", "آسانسور", "نسل/پیکربندی دیگر از خانوادهٔ ZAdyn"), ("ZAdynpro", "آسانسور", "درایو فشرده برای موتورهای سنکرون و آسنکرون")],
+        "en": [("ZAdyn4C", "Elevators", "Elevator motor speed control"), ("ZAdyn4Bplus", "Elevators", "Another generation/configuration in the ZAdyn family"), ("ZAdynpro", "Elevators", "Compact drive for synchronous and asynchronous motors")],
+    },
+    "growatt": {
+        "fa": [("MIN / MIC", "مسکونی", "اینورترهای کوچک متصل به شبکه"), ("MOD / MID", "مسکونی و تجاری سبک", "خانواده‌های سه‌فاز متصل به شبکه"), ("MAX", "تجاری و نیروگاهی", "اینورترهای سه‌فاز توان بالاتر"), ("SPF / SPH / WIT", "مستقل و هیبرید", "مدل‌های دارای باتری یا ذخیره‌ساز؛ بسته به نسخه")],
+        "en": [("MIN / MIC", "Residential", "Smaller grid-tied inverter families"), ("MOD / MID", "Residential and light commercial", "Three-phase grid-tied families"), ("MAX", "Commercial and utility", "Higher-power three-phase inverters"), ("SPF / SPH / WIT", "Off-grid and hybrid", "Battery/storage models, depending on variant")],
+    },
+    "solarx": {
+        "fa": [("X1-Mini / X1-Boost", "مسکونی تک‌فاز", "اینورترهای رشته‌ای متصل به شبکه"), ("X1-Hybrid / X3-Hybrid", "ذخیره‌ساز و هیبرید", "مدل‌های سازگار با باتری؛ قابلیت‌ها وابسته به نسل"), ("X3-Pro / X3-Mega", "سه‌فاز و تجاری", "اینورترهای رشته‌ای برای سامانه‌های بزرگ‌تر"), ("X3-Forth / X3-Ultra", "تجاری و توان بالاتر", "خانواده‌های سه‌فاز با کاربردهای گسترده‌تر")],
+        "en": [("X1-Mini / X1-Boost", "Single-phase residential", "Grid-tied string inverters"), ("X1-Hybrid / X3-Hybrid", "Hybrid and storage", "Battery-compatible variants; functions vary by generation"), ("X3-Pro / X3-Mega", "Three-phase and commercial", "String inverters for larger systems"), ("X3-Forth / X3-Ultra", "Commercial and higher power", "Three-phase families for broader applications")],
+    },
+    "voltronic": {
+        "fa": [("Axpert VM", "مستقل/باتری‌دار", "اینورتر/شارژر با مدل‌های گوناگون"), ("Axpert MKS / King", "مستقل و پشتیبان", "خانواده‌های اینورتر/شارژر؛ امکانات وابسته به مدل"), ("Axpert MAX", "توان بالاتر", "مدل‌های مستقل/هیبرید با نسخه‌های مختلف"), ("InfiniSolar", "هیبرید و متصل به شبکه", "برخی خانواده‌های عرضه‌شده در کاتالوگ شرکت")],
+        "en": [("Axpert VM", "Off-grid/battery systems", "Inverter-charger family with multiple variants"), ("Axpert MKS / King", "Off-grid and backup", "Inverter-charger families; features vary by model"), ("Axpert MAX", "Higher power", "Off-grid/hybrid models in multiple variants"), ("InfiniSolar", "Hybrid and grid-tied", "Selected families listed in the company catalog")],
+    },
+    "sma": {
+        "fa": [("Sunny Boy", "مسکونی تک‌فاز", "اینورتر رشته‌ای خانگی"), ("Sunny Tripower / Tripower X", "مسکونی سه‌فاز", "اینورترهای سه‌فاز برای خانه و کسب‌وکار"), ("Tripower CORE / Highpower", "تجاری و نیروگاهی", "خانواده‌های توان بالاتر"), ("Sunny Island", "ذخیره‌ساز و مستقل", "مبدل/شارژر برای سامانه‌های باتری‌دار")],
+        "en": [("Sunny Boy", "Single-phase residential", "Residential string inverter"), ("Sunny Tripower / Tripower X", "Three-phase residential", "Three-phase inverters for homes and businesses"), ("Tripower CORE / Highpower", "Commercial and utility", "Higher-power families"), ("Sunny Island", "Storage and off-grid", "Battery inverter/charger for storage systems")],
+    },
+    "fronius": {
+        "fa": [("Primo", "مسکونی تک‌فاز", "اینورتر رشته‌ای برای سامانه‌های کوچک‌تر"), ("Symo", "مسکونی/تجاری سه‌فاز", "اینورتر سه‌فاز رشته‌ای"), ("GEN24", "هیبرید و ذخیره‌ساز", "قابلیت‌ها بر اساس نسخه و مدل"), ("Verto / Tauro", "تجاری و نیروگاهی", "خانواده‌های توان بالاتر")],
+        "en": [("Primo", "Single-phase residential", "String inverter for smaller systems"), ("Symo", "Three-phase residential/commercial", "Three-phase string inverter"), ("GEN24", "Hybrid and storage", "Functions depend on the exact variant"), ("Verto / Tauro", "Commercial and utility", "Higher-power families")],
+    },
+    "huawei": {
+        "fa": [("SUN2000-LB0", "مسکونی تک‌فاز", "خانوادهٔ تک‌فاز؛ قابلیت‌ها به مدل وابسته‌اند"), ("SUN2000-M1 / MB0", "مسکونی سه‌فاز", "مدل‌های سه‌فاز با نسل‌ها و توان‌های مختلف"), ("SUN2000-MG0 / KTL", "تجاری و نیروگاهی", "خانواده‌های توان بالاتر و رشته‌ای"), ("LUNA2000", "ذخیره‌ساز", "باتری سازگار با برخی پیکربندی‌های SUN2000")],
+        "en": [("SUN2000-LB0", "Single-phase residential", "Single-phase family; functions vary by model"), ("SUN2000-M1 / MB0", "Three-phase residential", "Three-phase models across generations and ratings"), ("SUN2000-MG0 / KTL", "Commercial and utility", "Higher-power string inverter families"), ("LUNA2000", "Storage", "Battery family compatible with selected SUN2000 configurations")],
+    },
+    "sungrow": {
+        "fa": [("SG-RS / SG-RT", "مسکونی", "اینورترهای رشته‌ای کوچک و سه‌فاز"), ("SG-CX / SG-HX", "تجاری و صنعتی", "خانواده‌های سه‌فاز توان بالاتر"), ("SH", "هیبرید و ذخیره‌ساز", "مدل‌های سازگار با باتری"), ("SG Central", "نیروگاهی", "اینورتر مرکزی برای پروژه‌های بزرگ")],
+        "en": [("SG-RS / SG-RT", "Residential", "Smaller and three-phase string inverters"), ("SG-CX / SG-HX", "Commercial and industrial", "Higher-power three-phase families"), ("SH", "Hybrid and storage", "Battery-compatible models"), ("SG Central", "Utility scale", "Central inverter family for large projects")],
+    },
+    "goodwe": {
+        "fa": [("XS / DNS", "مسکونی", "اینورترهای رشته‌ای کوچک"), ("SDT / SMT", "سه‌فاز و تجاری", "اینورترهای رشته‌ای سه‌فاز"), ("ES / EH / ET", "هیبرید و ذخیره‌ساز", "مدل‌های باتری‌دار با پیکربندی‌های متفاوت"), ("HT", "تجاری و نیروگاهی", "اینورترهای سه‌فاز توان بالاتر")],
+        "en": [("XS / DNS", "Residential", "Smaller string inverters"), ("SDT / SMT", "Three-phase and commercial", "Three-phase string inverters"), ("ES / EH / ET", "Hybrid and storage", "Battery models with varying configurations"), ("HT", "Commercial and utility", "Higher-power three-phase inverters")],
+    },
+    "solis": {
+        "fa": [("S6-GR1P", "مسکونی تک‌فاز", "اینورتر رشته‌ای"), ("S5/S6-GR3P", "سه‌فاز و تجاری", "خانواده‌های متصل به شبکه"), ("S6-EH", "هیبرید و ذخیره‌ساز", "مدل‌های سازگار با باتری"), ("S5/S6-GC / GU", "تجاری و نیروگاهی", "اینورترهای سه‌فاز توان بالاتر")],
+        "en": [("S6-GR1P", "Single-phase residential", "String inverter"), ("S5/S6-GR3P", "Three-phase and commercial", "Grid-tied families"), ("S6-EH", "Hybrid and storage", "Battery-compatible models"), ("S5/S6-GC / GU", "Commercial and utility", "Higher-power three-phase inverters")],
+    },
+    "sofar": {
+        "fa": [("TL-G3 / KTLM-G3", "مسکونی تک‌فاز", "اینورتر رشته‌ای"), ("KTLX-G3 / G4", "سه‌فاز و تجاری", "اینورتر رشته‌ای در توان‌های مختلف"), ("HYD", "هیبرید و ذخیره‌ساز", "خانواده‌های سازگار با باتری"), ("BTS", "ذخیره‌ساز", "سامانه‌های باتری در پیکربندی‌های سازگار")],
+        "en": [("TL-G3 / KTLM-G3", "Single-phase residential", "String inverter"), ("KTLX-G3 / G4", "Three-phase and commercial", "String inverter across multiple ratings"), ("HYD", "Hybrid and storage", "Battery-compatible families"), ("BTS", "Storage", "Battery systems in compatible configurations")],
+    },
+    "must": {
+        "fa": [("PV1800 / PV1900", "مستقل و هیبرید", "اینورتر/شارژر خورشیدی برای سامانه‌های باتری‌دار"), ("PV5000", "برق مستقل", "اینورتر خورشیدی با شارژر داخلی در نسخه‌های مربوط"), ("PH1800 / PH1900 / PH1100", "هیبرید و ذخیره‌ساز", "خانواده‌های توان و آرایش‌های متفاوت"), ("SP", "پمپاژ خورشیدی", "درایو/کنترلر پمپ خورشیدی")],
+        "en": [("PV1800 / PV1900", "Off-grid and hybrid", "Solar inverter/charger for battery systems"), ("PV5000", "Off-grid power", "Solar inverter with built-in charger on applicable variants"), ("PH1800 / PH1900 / PH1100", "Hybrid and storage", "Families with varied ratings and configurations"), ("SP", "Solar pumping", "Solar pump drive/controller")],
+    },
+})
+
+BRAND_FAULT_ARTICLE_SETS = {
+    "siemens": SIEMENS_ERROR_ARTICLES,
+    "delta": DELTA_ERROR_ARTICLES,
+    "yaskawa": YASKAWA_ERROR_ARTICLES,
+    "schneider": SCHNEIDER_ERROR_ARTICLES,
+    "growatt": GROWATT_ERROR_ARTICLES,
+    "inovance": INVT_ERROR_ARTICLES,
+    "solarx": SOLARX_ERROR_ARTICLES,
+}
+
 
 for _brand in BRANDS:
     _copy = BRAND_INTRO_COPY[_brand["slug"]]
     _details = BRAND_INTRO_DETAILS[_brand["slug"]]
-    _full_copy = (f"{_copy[0]}\n\n{_details[0]}", f"{_copy[1]}\n\n{_details[1]}")
+    _context = BRAND_DIAGNOSTIC_CONTEXT[_brand["slug"]]
+    _full_copy = (
+        f"{_copy[0]}\n\n{_details[0]}\n\n{_context[0]}",
+        f"{_copy[1]}\n\n{_details[1]}\n\n{_context[1]}",
+    )
     _guide = BRAND_PAGE_GUIDES.get(_brand["slug"])
     if _guide:
         _guide["intro_fa"], _guide["intro_en"] = _full_copy
@@ -760,13 +1280,84 @@ def _brand_reference_table(headers, rows, *, errors=False, related_label="مقا
     return "<table><thead><tr>" + head + "</tr></thead><tbody>" + "".join(body) + "</tbody></table>"
 
 
+BRAND_PAGE_INTRO_HTML = {
+    "siemens": {
+        "fa": """
+            <p><strong>عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو زیمنس (SINAMICS و MICROMASTER)</strong></p>
+            <p>زیمنس درایوهای خود را در خانواده‌ها و پلتفرم‌های مهندسی متنوعی متناسب با کاربردهای سبک، سنگین و کنترل حرکت عرضه کرده است. شناخت دقیق هر خانواده، نخستین گام در عیب‌یابی اصولی است:</p>
+            <ul>
+              <li><strong>سری SINAMICS V20:</strong> ویژهٔ کاربردهای سبک، عمومی، پمپ و فن.</li>
+              <li><strong>سری‌های SINAMICS G120 / G120C:</strong> درایوهای ماژولار و یکپارچهٔ صنعتی برای خطوط تولید و کنترل بارهای گشتاور ثابت.</li>
+              <li><strong>سری SINAMICS S120:</strong> سیستم‌های پیشرفتهٔ کنترل موقعیت، چندمحوره و سروو صنعتی.</li>
+              <li><strong>خانوادهٔ MICROMASTER (سری‌های 420، 430 و 440):</strong> درایوهای باسابقه و رایج در خطوط صنعتی قدیمی و تابلوهای آسانسوری.</li>
+            </ul>
+            <h3>چرا بررسی پلاک و کد فنی کامل (MLFB) دستگاه ضروری است؟</h3>
+            <p>در پلتفرم‌های زیمنس، ساختار ماژولار (تفکیک ماژول کنترلر CU از ماژول قدرت PM) و تفاوت فریم‌ورها باعث می‌شود معنای یک کد خطا در سری‌های مختلف یکسان نباشد؛ برای نمونه، کدهایی مانند F0001 یا F0002 در MICROMASTER ساختار متفاوتی نسبت به خطاهای سری SINAMICS (مانند F07xxx یا F30xxx) دارند. ازاین‌رو، عیب‌یابی تخصصی در الکتروگلد با بررسی شماره‌سفارش کامل دستگاه (کد نامبر یا MLFB)، توان نامی، نسخهٔ فریم‌ور و تاریخچهٔ خطاهای ثبت‌شده (Fault Buffer) آغاز می‌شود تا علت ریشه‌ای خطا از میان خطاهای سخت‌افزاری برد، اضافه‌بار موتور و نوسانات تغذیهٔ شبکه به‌دقت مشخص شود.</p>
+        """,
+        "en": """
+            <p><strong>Specialist diagnostics and repair for Siemens inverters and drives (SINAMICS and MICROMASTER)</strong></p>
+            <p>Siemens offers drive families and engineering platforms for light- and heavy-duty applications and motion control. Identifying the exact family is the first step in a sound diagnosis:</p>
+            <ul>
+              <li><strong>SINAMICS V20:</strong> light-duty, general-purpose applications, pumps and fans.</li>
+              <li><strong>SINAMICS G120 / G120C:</strong> modular and compact industrial drives for production lines and constant-torque loads.</li>
+              <li><strong>SINAMICS S120:</strong> advanced positioning, multi-axis and industrial servo systems.</li>
+              <li><strong>MICROMASTER 420, 430 and 440:</strong> established drive families still found in older industrial lines and elevator panels.</li>
+            </ul>
+            <h3>Why the complete model number (MLFB) matters</h3>
+            <p>Siemens platforms are modular (for example, a control unit (CU) paired with a power module (PM)), and firmware varies by family. A fault code therefore does not necessarily have the same meaning across series. For example, F0001 or F0002 on a MICROMASTER may be interpreted differently from SINAMICS codes such as F07xxx or F30xxx. ElectroGold starts by recording the full order number (MLFB), rated power, firmware version and fault buffer. This helps distinguish a board-level fault from motor overload or an unstable supply and target the root cause.</p>
+        """,
+    },
+    "delta": {
+        "fa": """
+            <p><strong>عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو دلتا (Delta VFD)</strong></p>
+            <p>کمپانی دلتا طیف وسیعی از کنترل‌کننده‌های دور موتور را برای کاربردهای کامپکت، سنگین‌کار و سیستم‌های حرکتی ارائه داده است:</p>
+            <h3>سری‌های کامپکت و عمومی</h3>
+            <p>VFD-EL، VFD-L و مدل مدرن و پرکاربرد MS300 / MH300 برای کنترل پمپ، فن و ماشین‌آلات صنعتی.</p>
+            <h3>سری‌های با گشتاور بالا و سنگین‌کار</h3>
+            <p>C2000 Plus و سری‌های باسابقه مانند VFD-B و VFD-F برای خطوط تولید پیوسته و اکسترودرها.</p>
+            <h3>سری‌های تخصصی آسانسور و کنترل موقعیت</h3>
+            <p>VFD-VL و VFD-ED مجهز به کارت‌های فیدبک انکودر و مدارات حلقه‌بسته (Closed-loop).</p>
+            <h3>چرا بررسی شرایط و لحظهٔ وقوع خطا در دلتا حیاتی است؟</h3>
+            <p>هرچند درایوهای دلتا کدهای خطای مشترکی مانند oc (اضافه‌جریان)، ov (اضافه‌ولتاژ)، Lv (کاهش ولتاژ باس DC) یا oL (اضافه‌بار) دارند، اما رفتار درایو در لحظهٔ خطا کاملاً متفاوت است؛ برای مثال:</p>
+            <ul>
+              <li><strong>خطای ocA (اضافه‌جریان در شتاب‌گیری):</strong> غالباً به اتصال‌کوتاه خروجی، خرابی ماژول قدرت (IGBT) یا تنظیم نادرست شیب شتاب برمی‌گردد.</li>
+              <li><strong>خطای ovd (اضافه‌ولتاژ در کاهش سرعت):</strong> نشان‌دهندهٔ برگشت انرژی ژنراتوری موتور به باس DC، خرابی یونیت ترمز داخلی یا سوختن مقاومت ترمز است.</li>
+            </ul>
+            <h3>فرایند پذیرش و عیب‌یابی</h3>
+            <p>در الکتروگلد، پذیرش با ثبت پلاک کامل (مانند VFD075C43A)، نوع بار و شرایط رخداد خطا (هنگام استارت، کار دائم یا ترمزگیری) آغاز می‌شود. سپس برد کنترل، مدار درایور گیت‌ها، سلامت ماژول IGBT، خازن‌های باس DC و سنسورهای جریان به‌صورت مجزا تست شده و پس از رفع عیب در سطح قطعه، درایو زیر بار نامی شبیه‌سازی و تحویل داده می‌شود.</p>
+        """,
+        "en": """
+            <p><strong>Specialist diagnostics and repair for Delta inverters and drives (Delta VFD)</strong></p>
+            <p>Delta offers a broad range of motor-speed controllers for compact, heavy-duty and motion-control applications:</p>
+            <h3>Compact and general-purpose families</h3>
+            <p>VFD-EL, VFD-L and the modern MS300 / MH300 families serve pumps, fans and industrial machinery.</p>
+            <h3>High-torque and heavy-duty families</h3>
+            <p>C2000 Plus and established series such as VFD-B and VFD-F are used in continuous production lines and extruders.</p>
+            <h3>Elevator and position-control families</h3>
+            <p>VFD-VL and VFD-ED support elevator and motion applications with encoder-feedback and closed-loop options.</p>
+            <h3>Why fault timing matters on Delta drives</h3>
+            <p>Delta families share some fault labels, such as oc (overcurrent), ov (overvoltage), Lv (DC-bus undervoltage) and oL (overload), but the behavior and diagnostic path depend on the exact series. For example:</p>
+            <ul>
+              <li><strong>ocA (acceleration overcurrent):</strong> may relate to an output short, a power-module issue such as an IGBT fault, or an unsuitable acceleration ramp.</li>
+              <li><strong>ovd (deceleration overvoltage):</strong> can indicate regenerative motor energy returning to the DC bus, or a braking-unit/resistor issue.</li>
+            </ul>
+            <h3>Intake and diagnostic process</h3>
+            <p>ElectroGold records the full nameplate (for example, VFD075C43A), load type and fault conditions (startup, steady operation or braking). The control board, gate-driver circuitry, IGBT module, DC-bus capacitors and current sensors are then assessed separately. After repair, the drive is function-tested under a simulated rated load.</p>
+        """,
+    },
+}
+
+
 for _brand in BRANDS:
     _guide = BRAND_PAGE_GUIDES.get(_brand["slug"])
     if not _guide:
         continue
+    _intro_override = BRAND_PAGE_INTRO_HTML.get(_brand["slug"], {})
     _brand["content_fa"] = (
-        "".join(f"<p>{html.escape(paragraph)}</p>"
-                for paragraph in _guide["intro_fa"].split("\n\n"))
+        (_intro_override.get("fa") or "".join(
+            f"<p>{html.escape(paragraph)}</p>"
+            for paragraph in _guide["intro_fa"].split("\n\n")
+        ))
         + "<h2>مدل‌های رایج و کاربردها</h2>"
         + _brand_reference_table(("سری / مدل", "کاربرد اصلی", "ویژگی و وضعیت بازار"), _guide["models_fa"])
         + "<h2>کدهای خطا و محور عیب‌یابی</h2>"
@@ -774,14 +1365,417 @@ for _brand in BRANDS:
         + "<p><strong>یادآوری:</strong> معنی کد و حدود حفاظتی بین مدل‌ها و نسخه‌ها فرق می‌کند. علت‌ها محتمل‌اند؛ منوال همان دستگاه مرجع نهایی است و اندازه‌گیری داخل درایو باید توسط تعمیرکار واجد صلاحیت انجام شود.</p>"
     )
     _brand["content_en"] = (
-        "".join(f"<p>{html.escape(paragraph)}</p>"
-                for paragraph in _guide["intro_en"].split("\n\n"))
+        (_intro_override.get("en") or "".join(
+            f"<p>{html.escape(paragraph)}</p>"
+            for paragraph in _guide["intro_en"].split("\n\n")
+        ))
         + "<h2>Common models and applications</h2>"
         + _brand_reference_table(("Series / model", "Main application", "Features and market note"), _guide["models_en"])
         + "<h2>Fault codes and diagnostic focus</h2>"
         + _brand_reference_table(("Related model", "Code and fault", "Possible cause", "Repair focus"), _guide["faults_en"], errors=True, related_label="Read guide")
         + "<p><strong>Note:</strong> Codes and protection limits vary by model and revision. Causes are possibilities; the exact manual is authoritative. Internal measurements should be performed only by a qualified repair technician.</p>"
     )
+
+
+def _brand_profile_html(slug, lang):
+    profile = BRAND_PROFILE_DATA[slug]
+    fa = lang == "fa"
+    country = profile["country_fa" if fa else "country_en"]
+    applications = profile["uses_fa" if fa else "uses_en"]
+    if fa:
+        return (
+            f"<p><strong>خاستگاه برند:</strong> {html.escape(country)}</p>"
+            f"<p><strong>کاربردهای اصلی:</strong> {html.escape(applications)}</p>"
+        )
+    return (
+        f"<p><strong>Country of origin:</strong> {html.escape(country)}</p>"
+        f"<p><strong>Main applications:</strong> {html.escape(applications)}</p>"
+    )
+
+
+def _brand_intro_html(slug, lang):
+    fa = lang == "fa"
+    override = BRAND_PAGE_INTRO_HTML.get(slug, {}).get(lang)
+    if override:
+        return override
+    return _brand_generated_intro_html(slug, lang)
+
+
+def _brand_generated_intro_html(slug, lang):
+    """Build the Siemens/Delta-style overview for brands without bespoke copy."""
+    fa = lang == "fa"
+    brand = next(item for item in BRANDS if item["slug"] == slug)
+    rows = BRAND_MODEL_TABLES[slug]["fa" if fa else "en"]
+    index = 0 if fa else 1
+    name = brand["name_fa" if fa else "name_en"]
+    english_name = brand["name_en"]
+    category = brand["category"]
+
+    if fa:
+        equipment = {
+            "elevator": "درایوهای آسانسوری",
+            "industrial": "درایوهای صنعتی",
+            "solar": "اینورترهای خورشیدی",
+        }.get(category, "درایوها و اینورترهای")
+        model_note = {
+            "elevator": "نوع موتور، فیدبک انکودر، فرمان ترمز و زمان رخداد خطا باید با مدل نصب‌شده و شرایط حرکت آسانسور تطبیق داده شوند.",
+            "industrial": "توان و نوع بار، مشخصات موتور و زمان‌های شتاب و توقف را کنار کد خطا ثبت کنید؛ تنظیمات یک سری را بدون بررسی به سری دیگر منتقل نکنید.",
+            "solar": "نوع اتصال (متصل به شبکه، هیبرید یا مستقل)، ولتاژ رشته‌های پنل و سازگاری باتری در مدل‌های مختلف یکسان نیست؛ پیکربندی واقعی سامانه را ثبت کنید.",
+        }.get(category, "مشخصات پلاک، پیکربندی دستگاه و شرایط رخداد را پیش از انتخاب مسیر عیب‌یابی ثبت کنید.")
+        model_items = "".join(
+            "<li><strong>"
+            + html.escape(str(model))
+            + ":</strong> "
+            + html.escape(str(application))
+            + (" — " + html.escape(str(note)) if note else "")
+            + "</li>"
+            for model, application, note in rows
+        )
+        return (
+            f"<p><strong>عیب‌یابی و تعمیر تخصصی {equipment} {html.escape(name)} ({html.escape(english_name)})</strong></p>"
+            + f"<p>{html.escape(BRAND_INTRO_COPY[slug][index])}</p>"
+            + "<h3>خانواده‌مدل‌ها و کاربردهای شاخص</h3><ul>"
+            + model_items
+            + "</ul>"
+            + "<h3>روش عیب‌یابی</h3>"
+            + f"<p>{html.escape(BRAND_INTRO_DETAILS[slug][index])}</p>"
+            + f"<p>{html.escape(BRAND_DIAGNOSTIC_CONTEXT[slug][index])}</p>"
+            + "<h3>چرا مدل دقیق و شرایط رخداد خطا مهم است؟</h3>"
+            + f"<p>{html.escape(model_note)} ثبت شمارهٔ کامل مدل، کد خطا و زمان بروز، مبنای تطبیق با راهنمای همان خانواده و انتخاب مسیر بررسی است.</p>"
+        )
+
+    equipment = {
+        "elevator": "elevator drives",
+        "industrial": "industrial drives",
+        "solar": "solar inverters",
+    }.get(category, "drives and inverters")
+    model_note = {
+        "elevator": "Motor type, encoder feedback, brake commands and fault timing should be matched to the installed model and elevator-motion conditions.",
+        "industrial": "Record motor and load ratings, acceleration/deceleration timing and the fault code; do not transfer settings between series without verification.",
+        "solar": "Grid-tied, hybrid and off-grid configurations differ, as do PV-string voltages and battery compatibility; record the actual system configuration.",
+    }.get(category, "Record the nameplate, unit configuration and event conditions before selecting a diagnostic path.")
+    model_items = "".join(
+        "<li><strong>"
+        + html.escape(str(model))
+        + ":</strong> "
+        + html.escape(str(application))
+        + (" — " + html.escape(str(note)) if note else "")
+        + "</li>"
+        for model, application, note in rows
+    )
+    return (
+        f"<p><strong>Specialist diagnostics and repair for {html.escape(name)} {equipment}</strong></p>"
+        + f"<p>{html.escape(BRAND_INTRO_COPY[slug][index])}</p>"
+        + "<h3>Key model families and applications</h3><ul>"
+        + model_items
+        + "</ul>"
+        + "<h3>Diagnostic approach</h3>"
+        + f"<p>{html.escape(BRAND_INTRO_DETAILS[slug][index])}</p>"
+        + f"<p>{html.escape(BRAND_DIAGNOSTIC_CONTEXT[slug][index])}</p>"
+        + "<h3>Why the exact model and fault conditions matter</h3>"
+        + f"<p>{html.escape(model_note)} Record the complete model number, fault code and timing to match the case to the manual for that family and select the appropriate diagnostic path.</p>"
+    )
+
+
+def _brand_repair_process_html(slug, lang):
+    fa = lang == "fa"
+    context = BRAND_DIAGNOSTIC_CONTEXT[slug][0 if fa else 1]
+    if fa:
+        return (
+            "<h2>روند پذیرش و عیب‌یابی</h2>"
+            "<p>ابتدا مدل، کاربرد، کد خطا و زمان رخداد ثبت می‌شود؛ سپس شرایط بیرونی و اتصالات بررسی می‌شوند. ارزیابی مدارهای داخلی و آزمون پس از تعمیر، در صورت نیاز و متناسب با مدل انجام می‌شود.</p>"
+            f"<p>{html.escape(context)}</p>"
+        )
+    return (
+        "<h2>Intake and diagnostic process</h2>"
+        "<p>First record the model, application, fault code and timing, then check external conditions and connections. Internal circuits and post-repair operation are assessed where indicated and as appropriate to the model.</p>"
+        f"<p>{html.escape(context)}</p>"
+    )
+
+
+def _brand_information_checklist_html(lang):
+    if lang == "fa":
+        return """
+            <h2>برای بررسی دستگاه چه اطلاعاتی بفرستید؟</h2>
+            <ul>
+              <li>عکس واضح پلاک و شمارهٔ کامل مدل یا سفارش.</li>
+              <li>عکس یا متن دقیق کد/پیام خطا و سابقهٔ خطا، اگر در دسترس است.</li>
+              <li>زمان رخداد: راه‌اندازی، کار مداوم، تغییر بار یا توقف؛ همراه با شرح کوتاه علائم.</li>
+              <li>نوع کاربرد و تجهیزات متصل، مانند موتور، کنترلر یا باتری در صورت مرتبط بودن.</li>
+            </ul>
+        """
+    return """
+        <h2>What to send for an assessment</h2>
+        <ul>
+          <li>A clear photo of the nameplate and full model or order number.</li>
+          <li>A photo or exact transcription of the fault code/message and fault history, if available.</li>
+          <li>When it occurs: startup, steady operation, load change or stopping, with a short symptom description.</li>
+          <li>The application and connected equipment, such as a motor, controller or battery where relevant.</li>
+        </ul>
+    """
+
+
+def _brand_related_resources_html(slug, lang):
+    fa = lang == "fa"
+    articles = BRAND_FAULT_ARTICLE_SETS.get(slug, [])
+    if slug in BRAND_PAGE_GUIDES:
+        linked_slugs = [
+            row[-1]
+            for row in BRAND_PAGE_GUIDES[slug]["faults_fa"]
+            if row[-1]
+        ]
+        known_articles = {article["slug"]: article for article in articles}
+        articles = [known_articles[item] for item in dict.fromkeys(linked_slugs) if item in known_articles]
+    official_url = html.escape(BRAND_PROFILE_DATA[slug]["official_url"], quote=True)
+    if fa:
+        links = "".join(
+            f'<li><a href="../articles/{html.escape(article["slug"], quote=True)}">{html.escape(article["title_fa"])}</a></li>'
+            for article in articles
+        )
+        if not links:
+            links = "<li>مقالهٔ اختصاصی دیگری برای این برند در محتوای فعلی ثبت نشده است.</li>"
+        manual = ""
+        reference = BRAND_MODEL_FAULT_TABLES.get(slug)
+        if reference:
+            manual_url = html.escape(reference["source_url"], quote=True)
+            manual = f'<li><a href="{manual_url}" target="_blank" rel="noopener noreferrer">دفترچهٔ سری مرجع جدول خطا</a></li>'
+        return (
+            "<h2>مقالات و منابع</h2><ul>"
+            + links + manual
+            + f'<li><a href="{official_url}" target="_blank" rel="noopener noreferrer">وب‌سایت رسمی سازنده</a></li>'
+            + "</ul>"
+        )
+    links = "".join(
+        f'<li><a href="../articles/{html.escape(article["slug"], quote=True)}">{html.escape(article["title_en"])}</a></li>'
+        for article in articles
+    )
+    if not links:
+        links = "<li>No additional brand-specific article is currently listed on this site.</li>"
+    manual = ""
+    reference = BRAND_MODEL_FAULT_TABLES.get(slug)
+    if reference:
+        manual_url = html.escape(reference["source_url"], quote=True)
+        manual = f'<li><a href="{manual_url}" target="_blank" rel="noopener noreferrer">Reference-series fault manual</a></li>'
+    return (
+        "<h2>Articles and references</h2><ul>"
+        + links + manual
+        + f'<li><a href="{official_url}" target="_blank" rel="noopener noreferrer">Manufacturer’s official website</a></li>'
+        + "</ul>"
+    )
+
+
+def _brand_faq_html(slug, lang):
+    fa = lang == "fa"
+    brand = next(item for item in BRANDS if item["slug"] == slug)
+    name = brand["name_fa" if fa else "name_en"]
+    if fa:
+        return (
+            "<h2>پرسش‌های متداول</h2>"
+            "<h3>برای تشخیص مدل دقیق چه چیزی لازم است؟</h3>"
+            f"<p>از {html.escape(name)}، عکس پلاک و شمارهٔ کامل مدل را بفرستید؛ نام برند به‌تنهایی برای انتخاب جدول خطا کافی نیست.</p>"
+            "<h3>آیا کد خطا در همهٔ سری‌های این برند معنی یکسانی دارد؟</h3>"
+            "<p>خیر. کد، پیام، نسخهٔ دستگاه و زمان رخداد باید با دفترچهٔ همان سری تطبیق داده شوند؛ از تعمیم کد یک مدل به مدل دیگر خودداری کنید.</p>"
+        )
+    return (
+        "<h2>Frequently asked questions</h2>"
+        "<h3>What is needed to identify the exact model?</h3>"
+        f"<p>For {html.escape(name)}, send a clear nameplate photo and the full model number; the brand name alone is not enough to select a fault table.</p>"
+        "<h3>Does a fault code mean the same thing across every series?</h3>"
+        "<p>No. Match the code, message, unit revision and timing to the manual for that series; do not transfer a code interpretation from one model to another.</p>"
+    )
+
+
+def _brand_guide_fault_html(slug, lang):
+    guide = BRAND_PAGE_GUIDES[slug]
+    fa = lang == "fa"
+    if fa:
+        return (
+            _brand_reference_table(
+                ("مدل مرتبط", "کد و عنوان خطا", "علت محتمل", "محور بررسی و تعمیر"),
+                guide["faults_fa"], errors=True, related_label="مقالهٔ مرتبط",
+            )
+            + "<p><strong>یادآوری:</strong> معنی کد و حدود حفاظتی بین مدل‌ها و نسخه‌ها فرق می‌کند. علت‌ها محتمل‌اند؛ منوال همان دستگاه مرجع نهایی است و اندازه‌گیری داخل درایو باید توسط تعمیرکار واجد صلاحیت انجام شود.</p>"
+        )
+    return (
+        _brand_reference_table(
+            ("Related model", "Code and fault", "Possible cause", "Repair focus"),
+            guide["faults_en"], errors=True, related_label="Read guide",
+        )
+        + "<p><strong>Note:</strong> Codes and protection limits vary by model and revision. Causes are possibilities; the exact manual is authoritative. Internal measurements should be performed only by a qualified repair technician.</p>"
+    )
+
+
+def _brand_page_body_html(slug, lang):
+    fa = lang == "fa"
+    profile = BRAND_PROFILE_DATA[slug]
+    model_rows = BRAND_MODEL_TABLES[slug]["fa" if fa else "en"]
+    fault_summary = profile["faults_fa" if fa else "faults_en"]
+    official_url = html.escape(profile["official_url"], quote=True)
+    if fa:
+        model_table = _brand_reference_table(("سری / مدل", "کاربرد اصلی", "توضیح"), model_rows)
+        codes = (
+            _brand_guide_fault_html(slug, lang)
+            if slug in BRAND_PAGE_GUIDES
+            else _brand_current_fault_html(slug, lang)
+        )
+        if slug == "yaskawa":
+            return (
+                "<h2>معرفی برند و ویژگی‌ها</h2>"
+                "<p>درایوهای ساخت کمپانی یاسکاوا ژاپن از بالاترین استانداردهای کنترلی و دوام سخت‌افزاری برخوردارند. در پروژه‌های اتوماسیون و به‌ویژه صنعت آسانسور، مدل شاخص L1000A یکی از رایج‌ترین درایوهای نصب‌شده در پروژه‌های مدرن و نوسازی‌شده کشور برای کنترل دقیق موتورهای گیربکس‌دار و گیرلس (مگنت دائم) به شمار می‌رود.</p>"
+                "<h2>روش عیب‌یابی در الکتروگلد</h2>"
+                "<p>عیب‌یابی درایوهای یاسکاوا نیازمند بررسی چندوجهی است:</p>"
+                "<ul>"
+                "<li><strong>در کاربردهای آسانسوری:</strong> بررسی هماهنگی سیگنال‌های فیدبک انکودر (PG)، توالی فرمان ترمز مکانیکی و شیب شتاب و توقف، پیش‌نیاز تحلیل خطاست.</li>"
+                "<li><strong>در کاربردهای صنعتی:</strong> ارزیابی رفتار گشتاور، اضافه‌بار و پایداری باس DC در شرایط واقعی بار مد نظر قرار می‌گیرد.</li>"
+                "<li>در صورت بروز خطاهای مدار قدرت یا سوختگی قطعات، درایو در محیط کارگاه باز شده و سلامت ماژول‌های قدرت (IGBT)، بردهای راه‌انداز گیت (Gate Driver) و مدار شارژ اولیه با تجهیزات اندازه‌گیری دقیق ارزیابی می‌شود.</li>"
+                "</ul>"
+                "<h2>مدل‌ها و ملاحظات فنی پذیرش</h2>"
+                "<p>با توجه به تنوع کد سفارش و نسخه‌های سخت‌افزاری درایوهای یاسکاوا در بازار، مبنای پذیرش فنی و عیب‌یابی در الکتروگلد بر پایهٔ پلاک مشخصات و پارت‌نامبر دقیق دستگاه (Model Code) است. از آن‌جا که تنظیمات پارامتری، ظرفیت جریان‌دهی و نوع بردهای فیدبک در هر کد فنی متفاوت است، بررسی با ثبت عکس پلاک و شرایط لحظهٔ رخداد خطا آغاز می‌شود تا فرایند تست و تعمیر بر پایهٔ مستندات فنی و راهنمای رسمی همان مدل پیاده‌سازی گردد.</p>"
+                + "<h2>خطاهای متداول و زمان بروز</h2>"
+                + f"<p>{html.escape(fault_summary)}</p>"
+                + "<p>این موارد محورهای عیب‌یابی‌اند، نه رتبه‌بندی آماری خرابی. شرایط رخداد و مدل دقیق را کنار کد ثبت کنید.</p>"
+                + "<h2>کدهای خطا و محور عیب‌یابی</h2>"
+                + codes
+                + "<p>تفسیر کد به مدل و نسخهٔ دستگاه وابسته است؛ دفترچهٔ همان سری مرجع نهایی است.</p>"
+                + _brand_repair_process_html(slug, lang)
+                + _brand_information_checklist_html(lang)
+                + _brand_related_resources_html(slug, lang)
+                + _brand_faq_html(slug, lang)
+            )
+        return (
+            "<h2>معرفی برند</h2>"
+            + _brand_intro_html(slug, lang)
+            + _brand_profile_html(slug, lang)
+            + "<h2>مدل‌ها و کاربردها</h2>"
+            + "<h3>مدل‌های مستند در بازار ایران</h3>"
+            + "<p>در داده‌های فعلی سایت، فهرست مستند و قابل استنادی از مدل‌های واردشده یا موجود در بازار ایران برای این برند ثبت نشده است؛ بنابراین مدل جهانی را به‌عنوان مدل وارداتی معرفی نمی‌کنیم.</p>"
+            + "<h3>نمونه‌های خانواده‌مدل در سبد جهانی</h3>"
+            + model_table
+            + "<p>کاربردها در سطح خانواده بیان شده‌اند؛ انتخاب نهایی به شماره‌مدل، توان و پیکربندی دستگاه وابسته است.</p>"
+            + "<h2>خطاهای متداول و زمان بروز</h2>"
+            + f"<p>{html.escape(fault_summary)}</p>"
+            + "<p>این موارد محورهای عیب‌یابی‌اند، نه رتبه‌بندی آماری خرابی. شرایط رخداد و مدل دقیق را کنار کد ثبت کنید.</p>"
+            + "<h2>کدهای خطا و محور عیب‌یابی</h2>"
+            + codes
+            + "<p>تفسیر کد به مدل و نسخهٔ دستگاه وابسته است؛ دفترچهٔ همان سری مرجع نهایی است.</p>"
+            + _brand_repair_process_html(slug, lang)
+            + _brand_information_checklist_html(lang)
+            + _brand_related_resources_html(slug, lang)
+            + _brand_faq_html(slug, lang)
+        )
+
+    model_table = _brand_reference_table(("Series / model", "Typical application", "Notes"), model_rows)
+    codes = (
+        _brand_guide_fault_html(slug, lang)
+        if slug in BRAND_PAGE_GUIDES
+        else _brand_current_fault_html(slug, lang)
+    )
+    return (
+        "<h2>Brand overview</h2>"
+        + _brand_intro_html(slug, lang)
+        + _brand_profile_html(slug, lang)
+        + "<h2>Models and applications</h2>"
+        + "<h3>Models documented in the Iranian market</h3>"
+        + "<p>The current site data does not contain a documented, verifiable list of models imported into or available in Iran for this brand, so global models are not presented as Iranian imports.</p>"
+        + "<h3>Examples from the global product portfolio</h3>"
+        + model_table
+        + "<p>Applications are described at family level; selection depends on the exact model, rating and configuration.</p>"
+        + "<h2>Common fault scenarios and timing</h2>"
+        + f"<p>{html.escape(fault_summary)}</p>"
+        + "<p>These are diagnostic areas, not a statistical failure ranking. Record the operating conditions and exact model with the code.</p>"
+        + "<h2>Fault codes and diagnostic focus</h2>"
+        + codes
+        + "<p>Code interpretation depends on the exact model and revision; the manual for that series is authoritative.</p>"
+        + _brand_repair_process_html(slug, lang)
+        + _brand_information_checklist_html(lang)
+        + _brand_related_resources_html(slug, lang)
+        + _brand_faq_html(slug, lang)
+    )
+
+
+def _brand_current_fault_html(slug, lang):
+    fa = lang == "fa"
+    model_table = BRAND_MODEL_FAULT_TABLES.get(slug)
+    if model_table:
+        model_name = html.escape(model_table["model_fa" if fa else "model_en"])
+        source_url = html.escape(model_table["source_url"], quote=True)
+        rows = [
+            (code, meaning_fa if fa else meaning_en)
+            for code, meaning_fa, meaning_en in model_table["rows"]
+        ]
+        if fa:
+            return (
+                f"<h3>سری مرجع: {model_name}</h3>"
+                + _brand_reference_table(
+                    ("مدل / سری", "کد / عنوان خطا", "معنی یا علت محتمل", "محور عیب‌یابی"),
+                    [(model_name, code, meaning, "تطبیق کد با همین مدل و مراجعه به دفترچهٔ مرجع") for code, meaning in rows],
+                )
+                + "<p>این کدها مربوط به سری مرجع درج‌شده در جدول‌اند؛ در نسل‌ها و مدل‌های دیگر همان برند ممکن است متفاوت باشند. فهرست، جدول مستندات سازنده است و رتبه‌بندی آماری فراوانی خرابی نیست.</p>"
+                + f'<p><a href="{source_url}" target="_blank" rel="noopener noreferrer">راهنمای مرجع این سری</a></p>'
+            )
+        return (
+            f"<h3>Reference series: {model_name}</h3>"
+            + _brand_reference_table(
+                ("Model / series", "Code / fault title", "Meaning or possible cause", "Diagnostic focus"),
+                [(model_name, code, meaning, "Match the code to this model and consult its reference manual") for code, meaning in rows],
+            )
+            + "<p>These codes apply to the representative series listed above; other models and revisions may differ. This is a manufacturer-documented list, not a statistical ranking of failure frequency.</p>"
+            + f'<p><a href="{source_url}" target="_blank" rel="noopener noreferrer">Reference manual for this series</a></p>'
+        )
+
+    if slug in BRAND_PAGE_GUIDES:
+        # These pages already contain model-specific fault tables.
+        return ""
+    articles = BRAND_FAULT_ARTICLE_SETS.get(slug, [])
+    if not articles:
+        if fa:
+            return (
+                "<h3>کدهای خطای مستند در سایت</h3>"
+                "<p>در محتوای فعلی سایت، فهرست کد خطای مشخصی برای این برند ثبت نشده است. برای جلوگیری از درج کد حدسی، جدول کدها تا زمان افزودن منبع معتبر نمایش داده نمی‌شود.</p>"
+            )
+        return (
+            "<h3>Fault codes documented on this site</h3>"
+            "<p>No brand-specific fault-code list is currently documented on this site. To avoid guessing, a code table is not shown until a reliable source is added.</p>"
+        )
+
+    if fa:
+        rows = [
+            (
+                "در مقاله مشخص نشده؛ پلاک بررسی شود",
+                article["title_fa"].replace("SolarX", "SolaX Power").replace("سولارکس", "سولاکس"),
+                "شرح و علت در مقالهٔ مرتبط",
+                "با مدل و شرایط رخداد تطبیق دهید",
+                (article["slug"], "مقالهٔ مرتبط"),
+            )
+            for article in articles
+        ]
+        return (
+            "<h3>کدها و خطاهای درج‌شده در محتوای فعلی</h3>"
+            + _brand_reference_table(("مدل / سری", "کد / عنوان خطا", "علت یا موضوع راهنمای موجود", "محور عیب‌یابی"), rows, errors=True)
+            + "<p>این جدول فقط مواردی را خلاصه می‌کند که هم‌اکنون در راهنماهای سایت آمده‌اند؛ عنوان‌هایی که کد عددی یا حرفی ندارند، با همان نام خطا درج شده‌اند. معنی و کاربرد هر کد به مدل دستگاه وابسته است.</p>"
+        )
+
+    rows = [
+        (
+            "Not specified in article; check nameplate",
+            article["title_en"].replace("SolarX", "SolaX Power"),
+            "See linked article for details",
+            "Match to model and event conditions",
+            (article["slug"], "Read guide"),
+        )
+        for article in articles
+    ]
+    return (
+        "<h3>Faults listed in the current site content</h3>"
+        + _brand_reference_table(("Model / series", "Code / fault title", "Cause or current guide topic", "Diagnostic focus"), rows, errors=True, related_label="Read guide")
+        + "<p>This table summarizes only items already covered by site guides. Fault titles without an alphanumeric code remain listed by their existing name. Code meaning and applicability depend on the exact model.</p>"
+    )
+
+
+for _brand in BRANDS:
+    _brand["content_fa"] = _brand_page_body_html(_brand["slug"], "fa")
+    _brand["content_en"] = _brand_page_body_html(_brand["slug"], "en")
+
 BRAND_ORDER = {slug: index for index, slug in enumerate((
     "siemens", "delta", "yaskawa", "ls", "fuji", "danfoss", "abb", "inovance", "sbt",
     "monarch", "kyuma", "hpmont", "zilabeg", "growatt", "solarx",
@@ -855,6 +1849,8 @@ ARTICLES.extend(GROWATT_ERROR_ARTICLES)
 ARTICLES.extend(INVT_ERROR_ARTICLES)
 ARTICLES.extend(SOLARX_ERROR_ARTICLES)
 ARTICLES.extend(GENERAL_COMPARISON_ARTICLES)
+ARTICLES.append(SOLAR_IGBT_SUMMER_ARTICLE)
+ARTICLES.append(ELEVATOR_INVERTER_LIFECYCLE_ARTICLE)
 ARTICLE_SLUGS = {record["slug"] for record in ARTICLES}
 MANAGED_ARTICLE_SLUGS = {
     "delta-inverter-ov-overvoltage-error-analysis",
@@ -930,6 +1926,8 @@ MANAGED_ARTICLE_SLUGS = {
     "huawei-vs-sungrow-solar-inverter-comparison",
     "siemens-sinamics-vs-abb-acs-comparison",
     "delta-vs-invt-industrial-drive-comparison",
+    "summer-solar-inverter-igbt-failure-causes-prevention",
+    "extend-elevator-inverter-life-high-traffic-buildings",
 }
 NON_ERROR_ARTICLE_SLUGS = {
     "elevator-inverter-fault-codes",
@@ -1013,9 +2011,9 @@ FAQS = [
      "question_en": "Can you repair the device on-site, or should I send it to your workshop?",
      "answer_en": "Depending on the device, the fault, and the site conditions, we can repair it at your location or inspect and repair it at ElectroGold's workshop. Share the device type, brand and model, a description of the issue, and your location so our team can coordinate the suitable option with you."},
     {"home": True, "question_fa": "چه برندهایی را تعمیر می‌کنید؟",
-     "answer_fa": "الکتروگلد انواع درایو و اینورتر صنعتی، آسانسوری و خورشیدی را می‌پذیرد. برندهای درج‌شده در فهرست خدمات عبارت‌اند از:\n\nاینورترهای آسانسوری: Siemens (زیمنس)، Delta (دلتا)، Yaskawa (یاسکاوا)، LS (ال‌اس)، Fuji (فوجی)، Danfoss (دانفوس)، ABB (ای‌بی‌بی)، INVT (اینووت)، SBT (اس‌بی‌تی)، Monarch (مونارک)، QMA، HPMont (اچ‌پی‌مونت) و ZIEHL-ABEGG (زیلابگ).\n\nدرایوهای صنعتی: Siemens، Schneider (اشنایدر)، Danfoss، ABB، LS، Fuji و Inovance (اینوونس).\n\nاینورترهای خورشیدی: Growatt (گراوات)، SolarX (سولارکس)، Voltronic (ولترونیک)، SMA، Fronius (فرونیوس)، Huawei (هواوی)، Sungrow (سانگرو)، ABB، GoodWe (گودوی)، Solis (سولیس)، Sofar (سوفار) و MUST (ماست). اصطلاح «سانورتر» فقط برای مدل‌هایی به‌کار می‌رود که از این نوع هستند.\n\nپذیرش نهایی به مدل دستگاه و امکان بررسی فنی آن بستگی دارد. برای اطمینان از پوشش مدل خود، نام برند و مدل دقیق را هنگام تماس اعلام کنید.",
+      "answer_fa": "الکتروگلد انواع درایو و اینورتر صنعتی، آسانسوری و خورشیدی را می‌پذیرد. برندهای درج‌شده در فهرست خدمات عبارت‌اند از:\n\nاینورترهای آسانسوری: Siemens (زیمنس)، Delta (دلتا)، Yaskawa (یاسکاوا)، LS (ال‌اس)، Fuji (فوجی)، Danfoss (دانفوس)، ABB (ای‌بی‌بی)، INVT (اینووت)، SBT (اس‌بی‌تی)، Monarch (مونارک)، QMA، HPMont (اچ‌پی‌مونت) و ZIEHL-ABEGG (زیل‌آبگ).\n\nدرایوهای صنعتی: Siemens، Schneider (اشنایدر)، Danfoss، ABB، LS، Fuji و Inovance (اینوونس).\n\nاینورترهای خورشیدی: Growatt (گراوات)، SolaX Power (سولاکس)، Voltronic (ولترونیک)، SMA، Fronius (فرونیوس)، Huawei (هواوی)، Sungrow (سانگرو)، ABB، GoodWe (گودوی)، Solis (سولیس)، Sofar (سوفار) و MUST (ماست). اصطلاح «سانورتر» فقط برای مدل‌هایی به‌کار می‌رود که از این نوع هستند.\n\nپذیرش نهایی به مدل دستگاه و امکان بررسی فنی آن بستگی دارد. برای اطمینان از پوشش مدل خود، نام برند و مدل دقیق را هنگام تماس اعلام کنید.",
      "question_en": "Which brands do you repair?",
-     "answer_en": "ElectroGold accepts industrial, elevator, and solar inverters. Supported elevator-drive brands include Siemens, Delta, Yaskawa, LS, Fuji, Danfoss, ABB, INVT, SBT, Monarch, QMA, HPMont, and ZIEHL-ABEGG. Industrial-drive brands include Siemens, Schneider, Danfoss, ABB, LS, Fuji, and Inovance. Supported solar inverter brands include Growatt, SolarX, Voltronic, SMA, Fronius, Huawei, Sungrow, ABB, GoodWe, Solis, Sofar, and MUST. The term 'sanverter' applies only to models of that type. Acceptance depends on the exact model and whether it can be technically assessed; please provide the brand and model when you contact us."},
+      "answer_en": "ElectroGold accepts industrial, elevator, and solar inverters. Supported elevator-drive brands include Siemens, Delta, Yaskawa, LS, Fuji, Danfoss, ABB, INVT, SBT, Monarch, QMA, HPMont, and ZIEHL-ABEGG. Industrial-drive brands include Siemens, Schneider, Danfoss, ABB, LS, Fuji, and Inovance. Supported solar inverter brands include Growatt, SolaX Power, Voltronic, SMA, Fronius, Huawei, Sungrow, ABB, GoodWe, Solis, Sofar, and MUST. The term 'sanverter' applies only to models of that type. Acceptance depends on the exact model and whether it can be technically assessed; please provide the brand and model when you contact us."},
     {"home": True, "question_fa": "چطور می‌توانم دستگاه را برای تعمیر به الکتروگلد تحویل بدهم؟",
      "answer_fa": "هر روشی برایتان راحت‌تر است، همان را انتخاب کنید: دستگاه را برای ما ارسال کنید، حضوری تحویل دهید یا با ما هماهنگ کنید تا برای تحویل‌گرفتن آن به محل شما بیاییم. کافی است پیش از ارسال یا درخواست جمع‌آوری، با ما تماس بگیرید و شهر، نشانی و مشخصات دستگاه را بگویید تا روش و زمان تحویل و هزینهٔ احتمالی هماهنگ شود. بعد از پذیرش دستگاه، نتیجهٔ عیب‌یابی و برآورد هزینه را پیش از شروع تعمیر به شما اعلام می‌کنیم.",
      "question_en": "How can I get my device to ElectroGold for repair?",
@@ -1208,10 +2206,9 @@ class Command(BaseCommand):
             # Keep the short repair summaries synced on existing listings too;
             # ordinary seed upserts otherwise preserve already-filled copy.
             sync_fields = ("category", "description_fa", "description_en", "content_fa", "content_en")
-            if r["slug"] in {"kyuma", "inovance"}:
-                # QMA's corrected name and concise page copy must also replace
-                # the former incorrect brand name in existing records. Keep
-                # Inovance's expanded elevator-service coverage in sync too.
+            if r["slug"] in {"kyuma", "inovance", "solarx", "zilabeg"}:
+                # Corrected or clarified brand names must replace former
+                # spellings in existing records too.
                 sync_fields = names
             changed_fields = [field for field in sync_fields if getattr(b, field) != r[field]]
             for field in changed_fields:
@@ -1248,7 +2245,8 @@ class Command(BaseCommand):
         from django.utils import timezone
         from apps.content.models import Article, Brand, Service
         names = ("title_fa", "title_en", "excerpt_fa", "excerpt_en", "body_fa", "body_en", "author",
-                 "seo_title_fa", "seo_title_en", "seo_description_fa", "seo_description_en")
+                 "seo_title_fa", "seo_title_en", "seo_description_fa", "seo_description_en",
+                 "focus_keyword_fa", "focus_keyword_en", "image_alt_fa", "image_alt_en")
         for i, r in enumerate(ARTICLES):
             a = self.upsert(Article, {"slug": r["slug"]}, {
                 **self.fields(r, names), "image": article_image_path(r),
