@@ -8,6 +8,25 @@ from apps.content.admin_views import content_backups
 
 def health(request): return JsonResponse({'status': 'ok'})
 
+
+def _git_sha():
+    from pathlib import Path
+    import os, subprocess
+    sha = os.getenv('GIT_SHA')
+    if sha:
+        return sha
+    try:
+        return subprocess.run(
+            ['git', 'rev-parse', '--short', 'HEAD'],
+            cwd=Path(__file__).resolve().parent.parent, capture_output=True, text=True, timeout=5,
+        ).stdout.strip()
+    except Exception:
+        return None
+
+
+def version(request):
+    return JsonResponse({'backend': _git_sha()})
+
 # The admin is where the site's editors and SEO specialist work, so it carries
 # the site's name and "View site" opens the public frontend, not the API.
 admin.site.site_header = "ElectroGold"
@@ -18,6 +37,7 @@ urlpatterns = [
     path('admin/content-backups/', admin.site.admin_view(content_backups), name='content-backups'),
     path('admin/', admin.site.urls),
     path('api/health/', health),
+    path('api/version/', version),
     path('api/token/', TokenObtainPairView.as_view()),
     path('api/token/refresh/', TokenRefreshView.as_view()),
     path('api/users/', include('apps.users.urls')),
