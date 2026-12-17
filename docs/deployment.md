@@ -30,6 +30,7 @@ The frontend version comes from the `GIT_SHA` env passed to `next start`; the ba
 
 ## Notes
 
+- `GET /api/version/` on either service returns the short commit sha it is running.
 - The server hosts other projects (e.g. a Medusa storefront on port 8000, `storefront.service`). The deploy script only touches this project's processes — never the others.
 - Access is via a dedicated SSH key (`id_ed25519_github_actions` on the server) stored as the `SSH_PRIVATE_KEY` GitHub secret, alongside `SSH_HOST`, `SSH_USER` (`hariri`), `SSH_PORT` (9011).
 - Manual deploys: GitHub → Actions → **Deploy** → *Run workflow*.
