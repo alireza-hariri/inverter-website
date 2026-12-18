@@ -67,6 +67,13 @@ TELEGRAM_BASE_URL = env.TELEGRAM_BASE_URL
 # Hidden upload drop. Blank disables the endpoint outside DEBUG.
 UPLOAD_CENTER_TOKEN = env.UPLOAD_CENTER_TOKEN
 
+# The upload center accepts arbitrarily large uploads; Django would otherwise
+# cap the whole request body at 2.5 MB and keep small files in memory. Bodies
+# above FILE_UPLOAD_MAX_MEMORY_SIZE stream to temporary files on disk.
+DATA_UPLOAD_MAX_MEMORY_SIZE = None
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 100
+
 # Kavenegar SMS. Keep the API key server-side; it must never reach the frontend.
 KAVENEGAR_API_KEY = env.KAVENEGAR_API_KEY
 KAVENEGAR_SENDER = env.KAVENEGAR_SENDER
