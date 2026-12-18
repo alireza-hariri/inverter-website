@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * The secret lives only in the URL fragment (`#…`), which the browser keeps
- * locally: the page renders a plain 404-looking note unless it matches, and
- * sends it as a header with each request. The real verification happens on the
- * server (the Next.js proxy compares the fragment against a server-side
- * secret), so nothing sensitive is baked into this bundle.
+ * locally and which is never baked into this bundle. Nothing is rendered until
+ * a probe request with the fragment succeeds on the server, so a wrong or
+ * missing secret gets the plain 404-looking note.
  */
 const API = "/api/upload-center";
 
@@ -51,11 +50,27 @@ export default function UploadCenterForm() {
   }, [headers]);
 
   useEffect(() => {
-    const check = () => setUnlocked(token().length > 0);
-    check();
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, [token]);
+    let cancelled = false;
+    async function probe() {
+      const fragment = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!fragment) {
+        if (!cancelled) setUnlocked(false);
+        return;
+      }
+      try {
+        const res = await fetch(API, { headers: { "X-Upload-Token": fragment }, cache: "no-store" });
+        if (!cancelled) setUnlocked(res.ok);
+      } catch {
+        if (!cancelled) setUnlocked(false);
+      }
+    }
+    void probe();
+    window.addEventListener("hashchange", probe);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hashchange", probe);
+    };
+  }, []);
 
   useEffect(() => {
     if (unlocked) void load();
