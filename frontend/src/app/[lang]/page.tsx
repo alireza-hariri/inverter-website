@@ -7,7 +7,7 @@ import { categoryLabel, isLang, path, t, type Lang } from "@/lib/i18n";
 import Hero from "@/components/hero";
 import { ArticleCard, BrandTile, ServiceCard, SectionHeading } from "@/components/cards";
 import FaultCodeSearch from "@/components/fault-code-search";
-import PopularFaultCodes from "@/components/popular-fault-codes";
+import FaultCodeExplanations from "@/components/fault-code-explanations";
 import FaqList from "@/components/faq-list";
 
 export const dynamic = "force-dynamic";
@@ -97,12 +97,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <p className="mx-auto mt-2 max-w-2xl text-sm leading-7 text-white/70 md:text-base">
               {fa ? "کد خطا را وارد کنید یا برند دستگاه را انتخاب کنید تا راهنمای عیب‌یابی را ببینید." : "Enter a fault code or choose a brand to find the troubleshooting guide."}
             </p>
-            <div className="mt-5 text-start">
-              <FaultCodeSearch lang={l} brands={home.brands} variant="navy" />
+            <div className="mx-auto mt-5 w-full max-w-3xl">
+              <FaultCodeSearch lang={l} brands={home.brands} variant="navy" showQueryField={false} />
             </div>
-            <div className="mt-5">
-              <PopularFaultCodes lang={l} variant="navy" />
-            </div>
+            <FaultCodeExplanations lang={l} />
           </div>
         </div>
       </section>

@@ -6,9 +6,14 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from apps.common.management.commands.seed import (
+    BRAND_DIAGNOSTIC_CONTEXT,
+    BRAND_FAULT_ARTICLE_SETS,
     BRAND_INTRO_COPY,
     BRAND_LOGO_PATHS,
     BRAND_PAGE_GUIDES,
+    BRAND_MODEL_TABLES,
+    BRAND_MODEL_FAULT_TABLES,
+    BRAND_PROFILE_DATA,
     NON_ERROR_ARTICLE_SLUGS,
 )
 from apps.common.management.commands.delta_error_articles import DELTA_ERROR_ARTICLES
@@ -18,6 +23,8 @@ from apps.common.management.commands.solar_service_content import SOLAR_SERVICE_
 from apps.common.management.commands.growatt_error_articles import GROWATT_ERROR_ARTICLES
 from apps.common.management.commands.invt_error_articles import INVT_ERROR_ARTICLES
 from apps.common.management.commands.solarx_error_articles import SOLARX_ERROR_ARTICLES
+from apps.common.management.commands.solar_igbt_summer_article import SOLAR_IGBT_SUMMER_ARTICLE
+from apps.common.management.commands.elevator_inverter_lifecycle_article import ELEVATOR_INVERTER_LIFECYCLE_ARTICLE
 from apps.common.management.commands.comparison_articles import GENERAL_COMPARISON_ARTICLES
 from apps.common.management.commands.schneider_error_articles import SCHNEIDER_ERROR_ARTICLES
 from apps.common.management.commands.siemens_error_articles import SIEMENS_ERROR_ARTICLES
@@ -93,7 +100,7 @@ class SeededArticlePageTests(TestCase):
         call_command("seed", "--no-demo", stdout=StringIO())
 
         articles = list(Article.objects.live())
-        self.assertEqual(len(articles), 73)
+        self.assertEqual(len(articles), 75)
 
         expected_services = [
             "elevator-inverter-repair",
@@ -139,6 +146,16 @@ class SeededArticlePageTests(TestCase):
         )
         self.assertEqual(Brand.objects.filter(published=True).count(), len(BRAND_LOGO_PATHS))
         self.assertSetEqual(set(BRAND_INTRO_COPY), set(BRAND_LOGO_PATHS))
+        self.assertSetEqual(set(BRAND_DIAGNOSTIC_CONTEXT), set(BRAND_LOGO_PATHS))
+        self.assertSetEqual(set(BRAND_PROFILE_DATA), set(BRAND_LOGO_PATHS))
+        self.assertSetEqual(set(BRAND_MODEL_TABLES), set(BRAND_LOGO_PATHS))
+        self.assertSetEqual(
+            set(BRAND_MODEL_FAULT_TABLES),
+            set(BRAND_LOGO_PATHS) - set(BRAND_PAGE_GUIDES) - set(BRAND_FAULT_ARTICLE_SETS),
+        )
+        for slug, table in BRAND_MODEL_FAULT_TABLES.items():
+            with self.subTest(fault_table=slug):
+                self.assertEqual(len(table["rows"]), 10)
         for brand in Brand.objects.filter(published=True):
             with self.subTest(brand=brand.slug):
                 self.assertTrue(brand.description_fa)
@@ -147,11 +164,85 @@ class SeededArticlePageTests(TestCase):
                 self.assertTrue(brand.content_en)
                 self.assertLessEqual(len(brand.description_fa), 140)
                 self.assertLessEqual(len(brand.description_en), 120)
-                content_limit = 8000 if brand.slug in BRAND_PAGE_GUIDES else 1500
+                content_limit = 12000
                 self.assertLessEqual(len(brand.content_fa), content_limit)
                 self.assertLessEqual(len(brand.content_en), content_limit)
                 self.assertGreaterEqual(len(brand.content_fa), 300)
                 self.assertGreaterEqual(len(brand.content_en), 300)
+                self.assertGreaterEqual(brand.content_fa.count("<p>"), 3)
+                self.assertGreaterEqual(brand.content_en.count("<p>"), 3)
+                self.assertGreaterEqual(brand.content_fa.count("<table>"), 1)
+                self.assertGreaterEqual(brand.content_en.count("<table>"), 1)
+                if brand.slug == "yaskawa":
+                    self.assertEqual(
+                        brand.description_fa,
+                        "عیب‌یابی و تعمیر تخصصی درایوهای آسانسوری و صنعتی یاسکاوا (YASKAWA)",
+                    )
+                    self.assertIn("<h2>معرفی برند و ویژگی‌ها</h2>", brand.content_fa)
+                    self.assertIn("<h2>روش عیب‌یابی در الکتروگلد</h2>", brand.content_fa)
+                    self.assertIn("<h2>مدل‌ها و ملاحظات فنی پذیرش</h2>", brand.content_fa)
+                    self.assertIn("ماژول‌های قدرت (IGBT)", brand.content_fa)
+                    self.assertNotIn("مدل‌های مستند در بازار ایران", brand.content_fa)
+                    self.assertNotIn("نمونه‌های خانواده‌مدل در سبد جهانی", brand.content_fa)
+                else:
+                    self.assertIn("<h2>معرفی برند</h2>", brand.content_fa)
+                    self.assertIn("<h2>مدل‌ها و کاربردها</h2>", brand.content_fa)
+                    self.assertIn("<h3>مدل‌های مستند در بازار ایران</h3>", brand.content_fa)
+                    self.assertIn("نمونه‌های خانواده‌مدل در سبد جهانی", brand.content_fa)
+                    if brand.slug not in {"siemens", "delta"}:
+                        self.assertIn("<h3>خانواده‌مدل‌ها و کاربردهای شاخص</h3>", brand.content_fa)
+                        self.assertIn("<h3>روش عیب‌یابی</h3>", brand.content_fa)
+                        self.assertIn("<h3>چرا مدل دقیق و شرایط رخداد خطا مهم است؟</h3>", brand.content_fa)
+                self.assertIn("<h2>خطاهای متداول و زمان بروز</h2>", brand.content_fa)
+                self.assertIn("<h2>کدهای خطا و محور عیب‌یابی</h2>", brand.content_fa)
+                self.assertIn("<h2>روند پذیرش و عیب‌یابی</h2>", brand.content_fa)
+                self.assertIn("<h2>برای بررسی دستگاه چه اطلاعاتی بفرستید؟</h2>", brand.content_fa)
+                self.assertIn("<h2>مقالات و منابع</h2>", brand.content_fa)
+                self.assertIn("<h2>پرسش‌های متداول</h2>", brand.content_fa)
+                self.assertIn("<h2>Brand overview</h2>", brand.content_en)
+                self.assertIn("<h2>Models and applications</h2>", brand.content_en)
+                self.assertIn("<h3>Models documented in the Iranian market</h3>", brand.content_en)
+                self.assertIn("Examples from the global product portfolio", brand.content_en)
+                self.assertIn("<h2>Common fault scenarios and timing</h2>", brand.content_en)
+                self.assertIn("<h2>Fault codes and diagnostic focus</h2>", brand.content_en)
+                self.assertIn("<h2>Intake and diagnostic process</h2>", brand.content_en)
+                self.assertIn("<h2>What to send for an assessment</h2>", brand.content_en)
+                self.assertIn("<h2>Articles and references</h2>", brand.content_en)
+                self.assertIn("<h2>Frequently asked questions</h2>", brand.content_en)
+                if brand.slug not in {"siemens", "delta"}:
+                    self.assertIn("<h3>Key model families and applications</h3>", brand.content_en)
+                    self.assertIn("<h3>Diagnostic approach</h3>", brand.content_en)
+                    self.assertIn("<h3>Why the exact model and fault conditions matter</h3>", brand.content_en)
+                fa_headings = (
+                    [
+                        "<h2>معرفی برند و ویژگی‌ها</h2>",
+                        "<h2>روش عیب‌یابی در الکتروگلد</h2>",
+                        "<h2>مدل‌ها و ملاحظات فنی پذیرش</h2>",
+                    ]
+                    if brand.slug == "yaskawa"
+                    else ["<h2>معرفی برند</h2>", "<h2>مدل‌ها و کاربردها</h2>"]
+                )
+                fa_order = [
+                    *(brand.content_fa.index(heading) for heading in fa_headings),
+                    brand.content_fa.index("<h2>خطاهای متداول و زمان بروز</h2>"),
+                    brand.content_fa.index("<h2>کدهای خطا و محور عیب‌یابی</h2>"),
+                    brand.content_fa.index("<h2>روند پذیرش و عیب‌یابی</h2>"),
+                    brand.content_fa.index("<h2>برای بررسی دستگاه چه اطلاعاتی بفرستید؟</h2>"),
+                    brand.content_fa.index("<h2>مقالات و منابع</h2>"),
+                    brand.content_fa.index("<h2>پرسش‌های متداول</h2>"),
+                ]
+                self.assertEqual(fa_order, sorted(fa_order))
+                en_order = [
+                    brand.content_en.index("<h2>Brand overview</h2>"),
+                    brand.content_en.index("<h2>Models and applications</h2>"),
+                    brand.content_en.index("<h2>Common fault scenarios and timing</h2>"),
+                    brand.content_en.index("<h2>Fault codes and diagnostic focus</h2>"),
+                    brand.content_en.index("<h2>Intake and diagnostic process</h2>"),
+                    brand.content_en.index("<h2>What to send for an assessment</h2>"),
+                    brand.content_en.index("<h2>Articles and references</h2>"),
+                    brand.content_en.index("<h2>Frequently asked questions</h2>"),
+                ]
+                self.assertEqual(en_order, sorted(en_order))
                 self.assertTrue(
                     brand.name_fa in brand.content_fa or brand.name_en in brand.content_fa,
                     f"Persian brand intro should identify {brand.slug}",
@@ -180,6 +271,8 @@ class SeededArticlePageTests(TestCase):
         self.assertEqual(len(INVT_ERROR_ARTICLES), 10)
         self.assertEqual(len(SOLARX_ERROR_ARTICLES), 10)
         self.assertEqual(len(GENERAL_COMPARISON_ARTICLES), 3)
+        self.assertEqual(SOLAR_IGBT_SUMMER_ARTICLE["article_type"], "general")
+        self.assertEqual(ELEVATOR_INVERTER_LIFECYCLE_ARTICLE["article_type"], "general")
         brand_faq = next(
             faq for faq in self.client.get("/api/content/home/", {"language": "fa"}).json()["faqs"]
             if faq["question"] == "چه برندهایی را تعمیر می‌کنید؟"
@@ -307,6 +400,12 @@ class SeededArticlePageTests(TestCase):
                     ),
                 )
                 self.assertEqual(article.body_fa, expected_body)
+        summer_igbt_article = Article.objects.get(slug=SOLAR_IGBT_SUMMER_ARTICLE["slug"])
+        self.assertEqual(summer_igbt_article.body_fa, SOLAR_IGBT_SUMMER_ARTICLE["body_fa"])
+        imported_slugs.add(SOLAR_IGBT_SUMMER_ARTICLE["slug"])
+        elevator_lifecycle_article = Article.objects.get(slug=ELEVATOR_INVERTER_LIFECYCLE_ARTICLE["slug"])
+        self.assertEqual(elevator_lifecycle_article.body_fa, ELEVATOR_INVERTER_LIFECYCLE_ARTICLE["body_fa"])
+        imported_slugs.add(ELEVATOR_INVERTER_LIFECYCLE_ARTICLE["slug"])
         self.assertSetEqual({article.slug for article in articles}, imported_slugs)
 
         seeded_brands = (
@@ -333,18 +432,18 @@ class SeededArticlePageTests(TestCase):
         for language in ("fa", "en"):
             listing = self.client.get("/api/articles/", {"language": language, "page_size": 100})
             self.assertEqual(listing.status_code, 200)
-            self.assertEqual(listing.json()["count"], 73)
-            self.assertEqual(len(listing.json()["results"]), 73)
+            self.assertEqual(listing.json()["count"], 75)
+            self.assertEqual(len(listing.json()["results"]), 75)
             article_images = [item["image"] for item in listing.json()["results"]]
-            self.assertEqual(len(set(article_images)), 73)
+            self.assertEqual(len(set(article_images)), 75)
             self.assertTrue(all(image.startswith("/articles/") for image in article_images))
             self.assertEqual(sum(item["article_type"] == "brand_specific" for item in listing.json()["results"]), 70)
-            self.assertEqual(sum(item["article_type"] == "general" for item in listing.json()["results"]), 3)
+            self.assertEqual(sum(item["article_type"] == "general" for item in listing.json()["results"]), 5)
             general_listing = self.client.get(
                 "/api/articles/", {"language": language, "article_type": "general", "page_size": 100}
             )
             self.assertEqual(general_listing.status_code, 200)
-            self.assertEqual(general_listing.json()["count"], 3)
+            self.assertEqual(general_listing.json()["count"], 5)
             brand_listing = self.client.get(
                 "/api/articles/", {"language": language, "article_type": "brand_specific", "page_size": 100}
             )
@@ -438,10 +537,10 @@ class SeededArticlePageTests(TestCase):
                 "/api/articles/", {"language": language, "article_type": "general", "page_size": 100}
             )
             self.assertEqual(general_listing.status_code, 200)
-            self.assertEqual(general_listing.json()["count"], 3)
-            self.assertSetEqual(
-                {item["slug"] for item in general_listing.json()["results"]}, comparison_slugs
-            )
+            self.assertEqual(general_listing.json()["count"], 5)
+            self.assertTrue(comparison_slugs.issubset(
+                {item["slug"] for item in general_listing.json()["results"]}
+            ))
 
         for brand_slug, expected_slug in (
             ("huawei", "huawei-vs-sungrow-solar-inverter-comparison"),

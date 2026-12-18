@@ -9,6 +9,7 @@ import Breadcrumbs from "@/components/breadcrumbs";
 import { ArticleCard } from "@/components/cards";
 import FaultCodeSearch from "@/components/fault-code-search";
 import PopularFaultCodes from "@/components/popular-fault-codes";
+import { quickFaultSolution } from "@/lib/fault-code-guidance";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +74,7 @@ export default async function ErrorCodesPage({ params, searchParams }: {
         <p className="mt-3 leading-8 text-slate-500">{intro}</p>
       </header>
 
-      <FaultCodeSearch key={`${q}:${brand}`} lang={l} brands={brands?.results ?? []} query={q} selectedBrand={brand} />
+      <FaultCodeSearch key={`${q}:${brand}`} lang={l} brands={brands?.results ?? []} query={q} selectedBrand={brand} showQueryField={false} />
 
       <div className="mt-4">
         <PopularFaultCodes lang={l} brand={brand} />
@@ -105,7 +106,11 @@ export default async function ErrorCodesPage({ params, searchParams }: {
           <>
             <div className="grid gap-5 md:grid-cols-3">
               {data.results.map((article) => (
-                <ArticleCard key={article.slug} lang={l} a={article} badgeLabel={fa ? "راهنمای کد خطا" : "Fault-code guide"} />
+                <ArticleCard key={article.slug} lang={l} a={article} badgeLabel={fa ? "راهنمای کد خطا" : "Fault-code guide"}
+                  faultSummary={{
+                    cause: article.excerpt || (fa ? "علت احتمالی در راهنمای کامل بررسی شده است." : "See the full guide for likely causes."),
+                    solution: quickFaultSolution(article.slug, article.title, l),
+                  }} />
               ))}
             </div>
             {totalPages > 1 ? (

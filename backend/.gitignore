@@ -4,6 +4,7 @@ __pycache__/
 .env
 db.sqlite3
 media/*
+private_uploads/
 staticfiles/
 .pytest_cache/
 *.egg-info/

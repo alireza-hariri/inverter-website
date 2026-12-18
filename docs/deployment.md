@@ -1,6 +1,7 @@
 # Deployment
 
 The public site is **https://electrogold.ir**.
+In this project, **deploy/deployment always means publishing to the live production site** at that URL—not starting a local development server or preview.
 
 ## How it works
 
@@ -11,7 +12,8 @@ To deploy, push (or merge) to the **`deploy`** branch. A GitHub Action (`.github
 1. Resets the server checkout to `origin/deploy` and exports `GIT_SHA` (short commit sha).
 2. Frontend: `npm ci` + `npm run build`, then restarts Next.js on **port 3500**.
 3. Backend: `uv sync`, runs migrations, then restarts gunicorn on **port 8010**.
-4. Health-checks both services.
+4. Syncs the curated site content with `uv run python manage.py seed --no-demo` (no demo accounts).
+5. Health-checks both services.
 
 ```bash
 # release: move main to deploy

@@ -27,3 +27,10 @@ jobs:
           -p ${{ secrets.SSH_PORT }}
           ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
           'bash ~/inverter-website/scripts/deploy.sh'
+
+      - name: Sync production content
+        run: >
+          ssh -i ~/.ssh/id_ed25519
+          -p ${{ secrets.SSH_PORT }}
+          ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+          'cd ~/inverter-website/backend && uv run python manage.py seed --no-demo'
