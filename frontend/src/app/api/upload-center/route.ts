@@ -24,6 +24,10 @@ async function forward(request: Request, method: string, body?: BodyInit): Promi
   headers.set("x-upload-token", SECRET);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
+  // Django's multipart parser needs the exact body length; a streamed body
+  // would otherwise arrive as chunked encoding and parse as empty.
+  const contentLength = request.headers.get("content-length");
+  if (contentLength) headers.set("content-length", contentLength);
   const payload = request.body ? (request.body as unknown as BodyInit) : undefined;
   return fetch(`${BACKEND}/api/upload-center/`, {
     method,
