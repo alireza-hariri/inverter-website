@@ -64,6 +64,9 @@ TELEGRAM_TIMEOUT = env.TELEGRAM_TIMEOUT
 TELEGRAM_PROXY = env.TELEGRAM_PROXY
 TELEGRAM_BASE_URL = env.TELEGRAM_BASE_URL
 
+# Hidden upload drop. Blank disables the endpoint outside DEBUG.
+UPLOAD_CENTER_TOKEN = env.UPLOAD_CENTER_TOKEN
+
 # Kavenegar SMS. Keep the API key server-side; it must never reach the frontend.
 KAVENEGAR_API_KEY = env.KAVENEGAR_API_KEY
 KAVENEGAR_SENDER = env.KAVENEGAR_SENDER

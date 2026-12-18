@@ -125,6 +125,12 @@ class Settings(BaseSettings):
     # endpoint cannot be used to flood the log.
     SEO_INGEST_TOKEN: str = ""
 
+    # -- hidden upload center -------------------------------------------
+
+    # Shared secret the /upload-center page sends with each file it uploads.
+    # Blank disables uploads outside DEBUG, like SEO_INGEST_TOKEN.
+    UPLOAD_CENTER_TOKEN: str = ""
+
     @field_validator("FRONTEND_URL")
     @classmethod
     def _no_trailing_slash(cls, value: str) -> str:
