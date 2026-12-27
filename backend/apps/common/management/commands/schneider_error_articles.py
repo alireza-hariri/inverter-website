@@ -267,3 +267,19 @@ _source_articles = json.loads(
 )
 for _article in SCHNEIDER_ERROR_ARTICLES:
     _article.update(_source_articles[_article["slug"]])
+
+_SCHNEIDER_TITLES_FA = {
+    "schneider-drive-lff": "خطای LFF در درایو اشنایدر؛ تفسیر کد با مدل دقیق",
+    "schneider-drive-ocf": "خطای OCF در درایو اشنایدر؛ بررسی اضافه‌جریان",
+    "schneider-drive-ohf": "خطای OHF در درایو اشنایدر؛ بررسی دما و تهویه",
+    "schneider-drive-olf": "خطای OLF در درایو اشنایدر؛ بررسی اضافه‌بار موتور",
+    "schneider-drive-osf": "خطای OSF در درایو اشنایدر؛ بررسی اضافه‌ولتاژ",
+    "schneider-drive-phf": "خطای PHF در درایو اشنایدر؛ بررسی فاز ورودی",
+    "schneider-drive-scf": "خطای SCF در درایو اشنایدر؛ بررسی مدار موتور و خروجی",
+    "schneider-drive-ssf": "خطای SSF در درایو اشنایدر؛ تفسیر کد با مدل دقیق",
+    "schneider-drive-thf": "خطای THF در درایو اشنایدر؛ بررسی دفترچهٔ مدل",
+    "schneider-drive-usf": "خطای USF در درایو اشنایدر؛ بررسی افت ولتاژ",
+}
+for _article in SCHNEIDER_ERROR_ARTICLES:
+    _article["title_fa"] = _SCHNEIDER_TITLES_FA[_article["slug"]]
+    _article["seo_title_fa"] = f'{_article["title_fa"]} | الکتروگلد'

@@ -5,6 +5,7 @@ import { buildMeta } from "@/lib/seo";
 import { isLang, path, t, type Lang } from "@/lib/i18n";
 import Breadcrumbs from "@/components/breadcrumbs";
 import ContactInquiryForm from "@/components/contact-inquiry-form";
+import { BALE_BOT_URL } from "@/lib/contact-links";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -29,7 +30,10 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
             {home?.site.mobile ? <div className="mt-2"><b>{t("mobile", l)}:</b> <a dir="ltr" href={"tel:" + home.site.mobile.replace(/\s/g, "")}>{home.site.mobile}</a></div> : null}
             {home?.site.email ? <div className="mt-2"><b>{l === "fa" ? "ایمیل" : "Email"}:</b> <a dir="ltr" href={`mailto:${home.site.email}`}>{home.site.email}</a></div> : null}
             {home?.site.address ? <div className="mt-2"><b>{t("address", l)}:</b> {home.site.address}</div> : null}
-            {!home?.site.phone && !home?.site.mobile && !home?.site.email && !home?.site.address ? <p className="text-slate-500">{l === "fa" ? "برای ثبت درخواست، فرم روبه‌رو را تکمیل کنید." : "Fill in the form to submit your request."}</p> : null}
+            {!home?.site.phone && !home?.site.mobile && !home?.site.email && !home?.site.address ? <p className="text-slate-500">{l === "fa" ? "برای ثبت درخواست، فرم روبه‌رو را تکمیل کنید یا از بله پیام بدهید." : "Submit the form or message us on Bale."}</p> : null}
+            <a className="btn-dark mt-4 inline-flex items-center gap-2" href={BALE_BOT_URL} target="_blank" rel="noopener noreferrer">
+              <span aria-hidden="true">✉</span>{l === "fa" ? "پیام در بله" : "Message us on Bale"}
+            </a>
           </div>
           <div className="card p-6 text-sm text-slate-500 leading-7">{l === "fa" ? "ساعت پاسخگویی: شنبه تا پنجشنبه 8 الی 18." : `Working hours: ${home?.site.opening_hours_text || "Sat–Thu, 8:00–18:00"}.`}</div>
         </div>

@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { BALE_BOT_URL } from "@/lib/contact-links";
 
 export default function FloatingCallButton({
   lang,
@@ -9,8 +10,6 @@ export default function FloatingCallButton({
   phone: string;
   mobile: string;
 }) {
-  if (!phone && !mobile) return null;
-
   const fa = lang === "fa";
   const contactLink = (number: string) => `tel:${number.replace(/[^\d+]/g, "")}`;
 
@@ -18,8 +17,8 @@ export default function FloatingCallButton({
     <details className="floating-call">
       <summary
         className="floating-call__trigger"
-        aria-label={fa ? "نمایش شماره‌های تماس" : "Show call options"}
-        title={fa ? "تماس با ما" : "Call us"}
+        aria-label={fa ? "نمایش راه‌های تماس و پیام" : "Show call and message options"}
+        title={fa ? "تماس یا پیام" : "Call or message us"}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <path
@@ -31,12 +30,12 @@ export default function FloatingCallButton({
           />
         </svg>
         <span className="floating-call__bubble" dir={fa ? "rtl" : "ltr"} aria-hidden="true">
-          {fa ? "سؤالی دارید؟" : "Need a quick call?"}
+          {fa ? "تماس یا پیام؟" : "Call or message?"}
         </span>
-        <span className="sr-only">{fa ? "تماس با ما" : "Call us"}</span>
+        <span className="sr-only">{fa ? "تماس یا پیام با ما" : "Call or message us"}</span>
       </summary>
-      <div className="floating-call__panel" role="group" aria-label={fa ? "شماره‌های تماس" : "Call numbers"}>
-        <p className="floating-call__title">{fa ? "تماس مستقیم با شرکت" : "Call the company"}</p>
+      <div className="floating-call__panel" role="group" aria-label={fa ? "راه‌های تماس و پیام" : "Contact options"}>
+        <p className="floating-call__title">{fa ? "تماس یا پیام در بله" : "Call or message on Bale"}</p>
         {phone ? (
           <a href={contactLink(phone)} className="floating-call__link">
             <span>{fa ? "تلفن شرکت" : "Company phone"}</span>
@@ -49,6 +48,10 @@ export default function FloatingCallButton({
             <bdi dir="ltr">{mobile}</bdi>
           </a>
         ) : null}
+        <a href={BALE_BOT_URL} className="floating-call__link" target="_blank" rel="noopener noreferrer">
+          <span>{fa ? "پیام در بله" : "Message on Bale"}</span>
+          <bdi dir="ltr">ElectroGold</bdi>
+        </a>
       </div>
     </details>
   );

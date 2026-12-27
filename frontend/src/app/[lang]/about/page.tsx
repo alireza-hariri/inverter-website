@@ -22,8 +22,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const fa = l === "fa";
   const home = await getHome(l).catch(() => null);
   const address = fa
-    ? "تهران، پاسداران، میدان فرخی یزدی، پلاک ۶، واحد ۶"
-    : "Unit 6, No. 6, Farrokhi Yazdi Square, Pasdaran, Tehran, Iran";
+    ? "تهران، پاسداران، میدان فرخی یزدی، پلاک ۸، واحد ۶"
+    : "Unit 6, No. 8, Farrokhi Yazdi Square, Pasdaran, Tehran, Iran";
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
   const feats: { h: string; s: string }[] = fa
     ? [
@@ -98,8 +98,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <h2 className="text-2xl font-black">{fa ? `الکتروگلد؛ همراه فنی تجهیزات شما` : "ElectroGold: technical support for your equipment"}</h2>
         <p className="mt-3 leading-8 text-slate-600">
           {fa
-            ? "خدمات ما برندهایی مانند یاسکاوا، مونارک، اچ‌پی‌مونت، زیلابگ، دلتا، اینوونس و سانورترهای گرووات را پوشش می‌دهد. در فرایند تعمیر، بخش‌های مرتبط با مدار قدرت و کنترل بررسی می‌شوند و پس از تأیید مشتری، دستگاه تعمیر و پیش از تحویل از نظر عملکرد آزمایش می‌شود. گزارش شفاف عیب، تست زیر بار و گارانتی خدمات از اصول کاری ماست."
-            : "Our services cover brands including Yaskawa, Monarch, HPMont, Zilabeg, Delta, Inovance and Growatt solar inverters. We inspect the relevant power and control circuits, share our findings, and proceed with repairs after approval. Functional checks, load testing and a service warranty are core parts of our work."}
+            ? "خدمات ما برندهایی مانند یاسکاوا، مونارک، اچ‌پی‌مونت، دلتا، اینوونس و سانورترهای گرووات را پوشش می‌دهد. در فرایند تعمیر، بخش‌های مرتبط با مدار قدرت و کنترل بررسی می‌شوند و پس از تأیید مشتری، دستگاه تعمیر و پیش از تحویل از نظر عملکرد آزمایش می‌شود. گزارش شفاف عیب، تست زیر بار و گارانتی خدمات از اصول کاری ماست."
+            : "Our services cover brands including Yaskawa, Monarch, HPMont, Delta, Inovance and Growatt solar inverters. We inspect the relevant power and control circuits, share our findings, and proceed with repairs after approval. Functional checks, load testing and a service warranty are core parts of our work."}
         </p>
       </section>
 

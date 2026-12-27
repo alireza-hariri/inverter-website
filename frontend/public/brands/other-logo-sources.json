@@ -10,13 +10,6 @@
                        "format":  "image/png"
                    },
                    {
-                       "file":  "zilabeg.svg",
-                       "brand":  "Ziehl-Abegg",
-                       "source_page":  "https://commons.wikimedia.org/wiki/File:Ziehl_logo.svg",
-                       "download_url":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Ziehl_logo.svg/1280px-Ziehl_logo.svg.png",
-                       "format":  "image/png"
-                   },
-                   {
                        "file":  "growatt.svg",
                        "brand":  "Growatt",
                        "source_page":  "https://www.growatt.com/",
@@ -35,13 +28,6 @@
                        "brand":  "INVT",
                        "source_page":  "https://www.invt.com/",
                        "download_url":  "https://www.invt.com/upload/imagesall/2026-08/6a8b0b22e605b.png",
-                       "format":  "image/png"
-                   },
-                   {
-                       "file":  "sbt.svg",
-                       "brand":  "SBT Electric",
-                       "source_page":  "https://sbtelectric.com/",
-                       "download_url":  "https://sbtelectric.com/wp-content/uploads/2020/10/SBT-Electric-Logo.png",
                        "format":  "image/png"
                    },
                    {

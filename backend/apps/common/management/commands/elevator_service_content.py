@@ -9,43 +9,41 @@ _source = json.loads(
 )
 ELEVATOR_SERVICE_BODY_FA = _source["body_fa"]
 ELEVATOR_SERVICE_BODY_EN = """
-Specialist Elevator Inverter Repair: Elevator Drive Diagnostics and Reconditioning at ElectroGold
+<h2>When should an elevator inverter be inspected?</h2>
+<p>Unusual jolts at startup or stopping, recurring drive alarms, irregular movement or a drive that does not respond to commands are reasons to arrange an inspection. These symptoms can also come from the motor, encoder, brake, controller or wiring, so the fault should be diagnosed before replacing parts.</p>
 
-Is your elevator drive repeatedly faulting? Cabin vibration or sudden stops can put residents' safety and comfort at risk.
+<h2>What does elevator-drive repair include?</h2>
+<p>The inspection is matched to the exact drive model and reported symptoms. Depending on the findings, it may include:</p>
+<ul>
+  <li>Checking power and control boards, the DC bus, power semiconductors and gate-drive circuits.</li>
+  <li>Reviewing encoder feedback, drive commands and the brake interface alongside the elevator-control system.</li>
+  <li>Checking the drive's recorded faults and operating parameters against the relevant model documentation.</li>
+  <li>Repairing the affected circuit where practical, then testing the unit under suitable operating conditions.</li>
+</ul>
+<p>A fault code is a useful clue, not proof that the inverter is the only source of the problem.</p>
 
-Any disruption to an elevator drive can lead to recurring failures, costly building-management expenses, or unsafe cabin stops. ElectroGold uses specialist technical knowledge and advanced equipment to diagnose and recondition elevator drives from major brands at the root cause.
+<h2>How the repair process works</h2>
+<ol>
+  <li><strong>Share the details:</strong> send the brand, model, fault code and a short description of when the symptom occurs.</li>
+  <li><strong>Inspection and estimate:</strong> we assess the drive and explain the findings, expected cost and timing before repair.</li>
+  <li><strong>Repair with approval:</strong> work starts only after you approve the estimate.</li>
+  <li><strong>Testing and handover:</strong> the repaired drive is functionally tested; the test result and applicable service-warranty terms are explained at delivery.</li>
+</ol>
 
-Why entrust your elevator drive to ElectroGold?
+<h2>What information should I send?</h2>
+<ul>
+  <li>Brand, exact model and a clear photo of the nameplate, if available.</li>
+  <li>The displayed code and whether the issue occurs at startup, during travel or while stopping.</li>
+  <li>Any recent changes to the drive, motor, encoder or elevator-control system that you know about.</li>
+</ul>
+<p>You do not need to open the control cabinet or change parameters to collect this information.</p>
 
-Unlike routine services that only reset a fault or replace an entire board, we focus on resolving the underlying cause:
+<h2>Elevator safety comes first</h2>
+<p>If the elevator moves irregularly, stops unexpectedly, or the drive has a burning smell or visible smoke, stop using it and contact the building's responsible elevator-maintenance provider. Do not open the drive or electrical cabinet; inspection should be carried out by a qualified technician.</p>
 
-Root-cause diagnostics: identify faults in the power and control sections to help prevent repeat failures.
+<h2>Repair cost and warranty</h2>
+<p>Cost and timing depend on the model, the diagnosed fault and any required parts. ElectroGold shares an estimate before work begins and proceeds only after approval. Any applicable warranty conditions are explained with the estimate and at handover.</p>
 
-Load testing: after repair, the drive is tested with a test motor under operating conditions, including S-curve motion and encoder response.
-
-Quality components: replace IGBTs, DC-link capacitors and other power components with suitable original-quality parts.
-
-Specialist adjustment: optimize motion parameters for a smooth, quiet ride.
-
-Our elevator-drive services
-
-We provide a range of services for elevator inverters, including:
-
-Resolving common software and control faults.
-
-Repairing gate-driver and power-stage circuits.
-
-Diagnosing power supplies and reducing drive noise susceptibility (EMI).
-
-Reconditioning damaged boards with precision equipment.
-
-Signs of failure not to ignore
-
-Contact us before other equipment is affected if you notice drive-panel fault codes such as Overcurrent, Overvoltage or Ground Fault; cabin vibration at startup or stopping; no response to control-panel commands; or smoke and a burning smell.
-
-Our repair process
-
-We keep the repair process clear: initial consultation, technical inspection with a cost and time estimate, reconditioning and operational testing, then delivery with a performance-test period.
-
-An elevator outage cannot wait. Call ElectroGold's technical team for a repair estimate and to help restore safe operation.
+<h2>Request an elevator-inverter inspection</h2>
+<p>For advice, share the drive model and fault details through the repair-request form or call ElectroGold's technical team.</p>
 """.strip()

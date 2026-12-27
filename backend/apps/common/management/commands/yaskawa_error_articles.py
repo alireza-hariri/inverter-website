@@ -86,29 +86,33 @@ YASKAWA_ERROR_ARTICLES = [
     },
     {
         "slug": "yaskawa-drive-oc-dc-bus-overvoltage",
-        "title_en": "Yaskawa Drive oC Fault: DC-Bus Overvoltage Diagnosis",
-        "excerpt_fa": "علت خطای oC اضافه‌ولتاژ باس DC در درایو یاسکاوا و نقش ترمز، انرژی برگشتی و ولتاژ ورودی را بخوانید.",
-        "excerpt_en": "Learn possible causes of a Yaskawa oC DC-bus overvoltage, including braking, regenerative energy, and input voltage.",
+        "title_en": "Yaskawa Drive oC Fault: Overcurrent Diagnosis",
+        "excerpt_fa": "در راهنمای یاسکاوا، oC به اضافه‌جریان اشاره دارد؛ معنی دقیق و آستانه را با مدل کامل درایو تطبیق دهید.",
+        "excerpt_en": "Yaskawa oC is an overcurrent indication in the covered drive families; confirm the exact definition in the full model manual.",
         "body_en": """
-<p>The supplied article identifies <strong>oC</strong> as a DC-bus overvoltage fault on the Yaskawa drive models it discusses. Confirm the code's exact meaning in the manual for your specific drive.</p>
+<p>On the Yaskawa drive families covered by the official manuals linked below, <strong>oC denotes an overcurrent fault</strong>, not a DC-bus overvoltage. The trip indicates that a monitored current exceeded its protection threshold; the exact threshold and display behavior depend on the drive model and configuration.</p>
 <h2>Possible causes</h2>
 <ul>
-<li>Regenerative energy returning to the DC bus while the motor decelerates.</li>
-<li>A braking resistor or braking circuit that is disconnected, incorrectly sized, or faulty.</li>
-<li>High or unstable input-supply voltage.</li>
-<li>Incorrect deceleration or braking-related settings for the application.</li>
+<li>A heavy or jammed load, or an acceleration profile that is too demanding for the application.</li>
+<li>Motor nameplate data or drive sizing that does not match the connected motor and duty.</li>
+<li>A motor, output cable or connection fault.</li>
+<li>If external causes are ruled out, a current-sensing or power-stage fault may need workshop diagnosis.</li>
 </ul>
-<h2>What to check</h2>
-<p>Review the stopping conditions and the braking circuit, and have the input voltage checked by a qualified person. Do not repeatedly reset the drive or alter protection limits to conceal the fault.</p>
-<p>If the braking components and supply are sound but the fault continues, the DC bus and internal power circuits may need workshop diagnostics. ElectroGold can inspect and test Yaskawa drives.</p>
+<h2>What information helps?</h2>
+<p>Record the complete Yaskawa model, the exact display code, motor rating and whether the trip occurs at startup, during acceleration or under load. Match the code to the manual for the installed series before interpreting it.</p>
+<h2>Safety</h2>
+<p>Do not raise current limits, bypass protection or repeatedly reset the drive to keep machinery running. Internal drive tests and electrical measurements should be performed only by qualified personnel after the manufacturer’s isolation procedure.</p>
+<p>If the fault recurs after the external load and motor circuit are assessed, ElectroGold can inspect the drive.</p>
 """,
         "author": "تیم فنی الکتروگلد",
-        "image_query": "Yaskawa drive DC bus overvoltage braking repair",
+        "image_query": "Yaskawa drive overcurrent fault diagnosis",
         "services": ["industrial-inverter-repair"], "brands": ["yaskawa"],
-        "seo_title_fa": "رفع خطای oC اضافه ولتاژ باس DC یاسکاوا | الکتروگلد",
-        "seo_title_en": "Yaskawa oC DC-Bus Overvoltage Diagnosis | ElectroGold",
-        "seo_description_fa": "خطای oC باس DC یاسکاوا را با بررسی ترمز، انرژی برگشتی، تنظیمات توقف و برق ورودی عیب‌یابی کنید.",
-        "seo_description_en": "Troubleshoot Yaskawa oC DC-bus overvoltage by checking braking, regenerative energy, stopping settings, and supply voltage.",
+        "focus_keyword_fa": "خطای اضافه‌جریان oC یاسکاوا",
+        "focus_keyword_en": "Yaskawa oC overcurrent fault",
+        "seo_title_fa": "خطای oC اضافه‌جریان درایو یاسکاوا | الکتروگلد",
+        "seo_title_en": "Yaskawa oC Overcurrent Diagnosis | ElectroGold",
+        "seo_description_fa": "خطای oC یاسکاوا به اضافه‌جریان اشاره دارد؛ علت را با مدل دقیق، موتور، بار و زمان بروز خطا بررسی کنید.",
+        "seo_description_en": "Yaskawa oC indicates overcurrent in the covered families; check the exact model, motor, load and fault timing.",
     },
     {
         "slug": "yaskawa-drive-oh1-heatsink-overtemperature",

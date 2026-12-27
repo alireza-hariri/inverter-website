@@ -36,3 +36,30 @@ The frontend version comes from the `GIT_SHA` env passed to `next start`; the ba
 - The server hosts other projects (e.g. a Medusa storefront on port 8000, `storefront.service`). The deploy script only touches this project's processes — never the others.
 - Access is via a dedicated SSH key (`id_ed25519_github_actions` on the server) stored as the `SSH_PRIVATE_KEY` GitHub secret, alongside `SSH_HOST`, `SSH_USER` (`hariri`), `SSH_PORT` (9011).
 - Manual deploys: GitHub → Actions → **Deploy** → *Run workflow*.
+
+## Bale contact messages
+
+The contact page and floating contact button link to the ElectroGold Bale bot.
+To relay both website form submissions and messages users send to the bot, set
+these backend-only environment values on the production server:
+
+- `BALE_BOT_TOKEN`: the token issued for `@electrogoldbot`.
+- `BALE_CHAT_ID`: the owner's private chat id (or a private staff-group id).
+- `BALE_WEBHOOK_SECRET`: a long random secret used in the webhook URL path.
+
+First open the bot in Bale and send `/start`. Then register the webhook with
+Bale's Bot API using this HTTPS URL, replacing `<secret>` with the exact value
+configured above:
+
+`https://electrogold.ir/api/bale/webhook/<secret>/`
+
+Call `POST https://tapi.bale.ai/bot<TOKEN>/setWebhook` with JSON body
+`{"url":"https://electrogold.ir/api/bale/webhook/<secret>/"}`; then check
+`getWebhookInfo` to confirm Bale accepted the URL.
+
+The token and secret must stay in the backend environment and must never be
+placed in frontend code or committed to the repository. Without these backend
+settings, the website's Bale links still open the bot, but messages will not be
+relayed to the staff chat. Incoming bot messages show the customer's chat id;
+reply from the owner chat with `/reply <customer_chat_id> your response` to send
+a message back through the bot.

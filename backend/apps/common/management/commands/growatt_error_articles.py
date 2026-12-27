@@ -33,26 +33,23 @@ GROWATT_ERROR_ARTICLES = [
     },
     {
         "slug": "growatt-solar-ef",
-        "title_en": "Growatt Inverter EF Fault: External Fault and Safety Inputs",
-        "excerpt_fa": "علت خطای EF در سانورتر گراوات را در ورودی‌های خارجی، تجهیزات حفاظتی و سیم‌کشی بررسی کنید.",
-        "excerpt_en": "Check external fault inputs, safety equipment, and wiring when a Growatt inverter reports EF.",
+        "title_en": "Growatt EF Fault: Confirm the Model-Specific Meaning",
+        "excerpt_fa": "معنی EF در همهٔ سری‌های Growatt یکسان نیست؛ مدل کامل و متن خطا را با دفترچهٔ همان دستگاه تطبیق دهید.",
+        "excerpt_en": "EF does not have a universal meaning across Growatt product families; confirm the full model and message in its manual.",
         "body_en": """
-<p>The <strong>EF</strong> fault in the supplied Growatt article indicates an external fault condition or input. The trip may be requested by connected controls or safety equipment rather than an internal inverter failure.</p>
-<h2>Possible checks</h2>
-<ul>
-<li>Review external stop and safety-circuit status.</li>
-<li>Check digital inputs, control wiring, sensors, and connected equipment.</li>
-<li>Confirm the input configuration against the manual for the inverter model.</li>
-</ul>
-<p>Do not bypass safety inputs to clear an EF warning. Have the external signal traced by a qualified technician; call ElectroGold for Growatt support.</p>
+<p><strong>EF</strong> is not a standardized code across every Growatt inverter family. In some equipment an EF label may relate to an external input, while another product or firmware can use a different definition. Do not diagnose the cause from the two letters alone.</p>
+<h2>What to record</h2>
+<ul><li>The complete model and the exact message or subcode on the display or app.</li><li>Whether the unit is grid-tied, hybrid or off-grid, and when the message appeared.</li><li>Any connected control or safety input, but only if it is documented for that model.</li></ul>
+<h2>Safe next step</h2>
+<p>Check the official manual for the exact product family and configuration. Do not bypass an external or safety input, open the inverter, or repeatedly reset a recurring fault. If the manual is unclear, ask a qualified technician or Growatt support to interpret the code.</p>
 """,
         "author": "تیم فنی الکتروگلد",
         "image_query": "Growatt inverter EF external fault diagnosis",
         "services": ["solar-inverter-repair"], "brands": ["growatt"],
-        "seo_title_fa": "رفع خطای EF در سانورتر گراوات | الکتروگلد",
-        "seo_title_en": "Growatt EF External Fault Diagnosis | ElectroGold",
-        "seo_description_fa": "خطای EF گراوات را با بررسی ورودی خارجی، مدار ایمنی، سنسورها و سیم‌کشی فرمان عیب‌یابی کنید.",
-        "seo_description_en": "Diagnose Growatt EF by checking external inputs, safety circuits, sensors, and control wiring.",
+        "seo_title_fa": "پیام EF در اینورتر Growatt؛ مدل دستگاه را بررسی کنید | الکتروگلد",
+        "seo_title_en": "Growatt EF Fault: Model-Specific Guide | ElectroGold",
+        "seo_description_fa": "معنی EF ممکن است بین سری‌های Growatt فرق کند؛ مدل، متن کامل خطا و نوع سامانه را ثبت و با دفترچه تطبیق دهید.",
+        "seo_description_en": "Growatt EF meanings may vary by series. Record the model, full message and system type, then check the matching manual.",
     },
     {
         "slug": "growatt-solar-errfault",
@@ -195,26 +192,23 @@ GROWATT_ERROR_ARTICLES = [
     },
     {
         "slug": "growatt-solar-ug",
-        "title_en": "Growatt Inverter UG Fault: Under-Voltage Diagnosis",
-        "excerpt_fa": "افت ولتاژ پنل یا شبکه، اتصالات و محدودیت‌های ورودی را برای عیب‌یابی خطای UG گراوات بررسی کنید.",
-        "excerpt_en": "Check PV or grid voltage, connections, and input limits when troubleshooting a Growatt UG fault.",
+        "title_en": "Growatt UG Message: Confirm the Model-Specific Meaning",
+        "excerpt_fa": "معنی UG در همهٔ سری‌های Growatt یکسان نیست؛ مدل کامل و متن خطا را پیش از عیب‌یابی ثبت کنید.",
+        "excerpt_en": "UG is not a universal Growatt code; record the exact model and message before troubleshooting.",
         "body_en": """
-<p>The supplied article identifies <strong>UG</strong> as an under-voltage fault. Confirm which input is being monitored on the specific Growatt model before troubleshooting.</p>
-<h2>Possible causes</h2>
-<ul>
-<li>PV voltage below the startup or operating range.</li>
-<li>Grid-voltage drop or unstable supply, where applicable to the model.</li>
-<li>Loose connections, damaged wiring, or an open circuit.</li>
-</ul>
-<p>Check the system configuration and input measurements safely. If the source voltage is within range but UG remains, the sensing or internal power circuit may need service.</p>
+<p><strong>UG</strong> should not be treated as a universal Growatt fault definition. The meaning depends on the product family, operating mode and firmware; a generic label cannot tell whether the issue is on the PV, battery, AC or internal side.</p>
+<h2>Information needed to interpret UG</h2>
+<ul><li>Full inverter model and firmware or product revision, if available.</li><li>The complete display message or subcode and a screenshot from monitoring, if available.</li><li>System type and whether the warning appeared during startup, charging, grid connection or operation.</li></ul>
+<h2>Safe next step</h2>
+<p>Use the official manual for the exact model to identify the monitored voltage and permitted range. Do not infer an earth fault or undervoltage from the letters alone, open the inverter or probe PV/battery wiring. Have measurements performed by a qualified solar-electrical technician.</p>
 """,
         "author": "تیم فنی الکتروگلد",
         "image_query": "Growatt solar inverter UG under voltage fault diagnosis",
         "services": ["solar-inverter-repair"], "brands": ["growatt"],
-        "seo_title_fa": "رفع خطای UG سانورتر گراوات؛ افت ولتاژ | الکتروگلد",
-        "seo_title_en": "Growatt UG Under-Voltage Fault Diagnosis | ElectroGold",
-        "seo_description_fa": "علت خطای UG گراوات را در ولتاژ ورودی، رشته‌های پنل، شبکه و اتصالات بررسی کنید.",
-        "seo_description_en": "Troubleshoot Growatt UG by checking input voltage, PV strings, grid supply, and connections.",
+        "seo_title_fa": "پیام UG در اینورتر Growatt؛ معنی وابسته به مدل | الکتروگلد",
+        "seo_title_en": "Growatt UG Message: Model-Specific Guide | ElectroGold",
+        "seo_description_fa": "UG کد یکسانی در همهٔ اینورترهای Growatt نیست؛ مدل، متن کامل پیام و نوع سامانه را با دفترچه تطبیق دهید.",
+        "seo_description_en": "UG is not a universal Growatt code. Match the full message and system type to the exact inverter manual.",
     },
     {
         "slug": "growatt-solar-uv",
@@ -246,3 +240,35 @@ _source_articles = json.loads(
 )
 for _article in GROWATT_ERROR_ARTICLES:
     _article.update(_source_articles[_article["slug"]])
+
+_GROWATT_FA_TITLES = {
+    "growatt-solar-ce": "خطای CE در اینورتر Growatt؛ بررسی ارتباط و مانیتورینگ",
+    "growatt-solar-ef": "پیام EF در اینورتر Growatt؛ معنی وابسته به مدل",
+    "growatt-solar-errfault": "پیام ErrFault در اینورتر Growatt؛ ثبت کد کامل",
+    "growatt-solar-oc": "خطای OC در اینورتر Growatt؛ بررسی اضافه‌جریان",
+    "growatt-solar-of": "خطای OF در اینورتر Growatt؛ بررسی فرکانس شبکه",
+    "growatt-solar-oh": "خطای OH در اینورتر Growatt؛ بررسی دما و تهویه",
+    "growatt-solar-ol": "خطای OL در اینورتر Growatt؛ بررسی بار و شرایط کار",
+    "growatt-solar-ov": "خطای OV در اینورتر Growatt؛ بررسی ولتاژ و مدل",
+    "growatt-solar-ug": "پیام UG در اینورتر Growatt؛ معنی وابسته به مدل",
+    "growatt-solar-uv": "خطای UV در اینورتر Growatt؛ بررسی افت ولتاژ",
+}
+for _article in GROWATT_ERROR_ARTICLES:
+    _article["title_fa"] = _GROWATT_FA_TITLES[_article["slug"]]
+    _article["seo_title_fa"] = f'{_article["title_fa"]} | الکتروگلد'
+
+_GROWATT_FA_TITLES = {
+    "growatt-solar-ce": "خطای CE در اینورتر Growatt؛ بررسی ارتباط و مانیتورینگ",
+    "growatt-solar-ef": "پیام EF در اینورتر Growatt؛ معنی وابسته به مدل",
+    "growatt-solar-errfault": "پیام ErrFault در اینورتر Growatt؛ ثبت کد کامل",
+    "growatt-solar-oc": "خطای OC در اینورتر Growatt؛ بررسی اضافه‌جریان",
+    "growatt-solar-of": "خطای OF در اینورتر Growatt؛ بررسی فرکانس شبکه",
+    "growatt-solar-oh": "خطای OH در اینورتر Growatt؛ بررسی دما و تهویه",
+    "growatt-solar-ol": "خطای OL در اینورتر Growatt؛ بررسی بار و شرایط کار",
+    "growatt-solar-ov": "خطای OV در اینورتر Growatt؛ بررسی ولتاژ و مدل",
+    "growatt-solar-ug": "پیام UG در اینورتر Growatt؛ معنی وابسته به مدل",
+    "growatt-solar-uv": "خطای UV در اینورتر Growatt؛ بررسی افت ولتاژ",
+}
+for _article in GROWATT_ERROR_ARTICLES:
+    _article["title_fa"] = _GROWATT_FA_TITLES[_article["slug"]]
+    _article["seo_title_fa"] = f'{_article["title_fa"]} | الکتروگلد'

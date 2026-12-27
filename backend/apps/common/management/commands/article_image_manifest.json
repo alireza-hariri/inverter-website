@@ -447,5 +447,165 @@
     "source_id": "33388383",
     "source_url": "https://www.pexels.com/photo/man-working-in-a-busy-electronics-workshop-33388383/",
     "alt": "Man repairs electronics in a cluttered workshop, emphasizing dedication and skill."
+  },
+  "qma-drive-brake-error-be": {
+    "path": "/articles/qma-brake-error-realistic.webp",
+    "source_id": "qma-brake-error-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator technician inspecting a traction motor and brake assembly in a machine room."
+  },
+  "qma-drive-communication-error-ce": {
+    "path": "/articles/qma-communication-error-realistic.webp",
+    "source_id": "qma-communication-error-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Technician inspecting communication wiring in an elevator drive control cabinet."
+  },
+  "qma-drive-encoder-error": {
+    "path": "/articles/qma-encoder-error-realistic.webp",
+    "source_id": "qma-encoder-error-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator technician checking an encoder and feedback cable on a traction motor."
+  },
+  "qma-drive-ground-fault-ef": {
+    "path": "/articles/qma-ground-fault-realistic.webp",
+    "source_id": "qma-ground-fault-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Qualified technician testing an isolated elevator motor cable with an insulation meter."
+  },
+  "qma-drive-overcurrent-oc": {
+    "path": "/articles/qma-overcurrent-realistic.webp",
+    "source_id": "qma-overcurrent-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Drive repair specialist checking an isolated motor and inverter output with a clamp meter."
+  },
+  "qma-drive-overheating-oh": {
+    "path": "/articles/qma-overheating-realistic.webp",
+    "source_id": "qma-overheating-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator technician inspecting a drive cabinet's cooling fans and heat sink."
+  },
+  "qma-drive-speed-deviation-sd": {
+    "path": "/articles/qma-speed-deviation-realistic.webp",
+    "source_id": "qma-speed-deviation-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator engineers reviewing motor speed feedback beside a traction machine."
+  },
+  "qma-drive-undervoltage-uv": {
+    "path": "/articles/qma-undervoltage-realistic.webp",
+    "source_id": "qma-undervoltage-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator technician measuring incoming supply at a drive cabinet."
+  },
+  "qma-drive-overvoltage-ov": {
+    "path": "/articles/qma-overvoltage-realistic.webp",
+    "source_id": "qma-overvoltage-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Drive specialist inspecting a braking resistor and inverter cabinet in a machine room."
+  },
+  "qma-drive-phase-loss-pl": {
+    "path": "/articles/qma-phase-loss-realistic.webp",
+    "source_id": "qma-phase-loss-workshop-photo",
+    "source": "AI-generated editorial photograph (2026-12-20)",
+    "alt": "Elevator technician checking three-phase supply connections at a drive cabinet."
+  },
+  "danfoss-vlt-alarm-2-live-zero": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-4-mains-phase-loss": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-7-dc-overvoltage": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-8-dc-undervoltage": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-13-overcurrent": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-14-earth-fault": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-16-short-circuit": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-29-heatsink-temperature": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-33-inrush-fault": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "danfoss-vlt-alarm-38-internal-fault": {
+    "path": "/articles/danfoss-drive-cover.webp",
+    "source_id": "danfoss-vlt-brand-product-photo",
+    "alt": "Danfoss VLT Micro Drive FC 51, shown as a representative product image."
+  },
+  "abb-drive-communication-failure": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-dc-bus-overvoltage": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-encoder-feedback-fault": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-encoder-feedback-loss": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-ground-fault": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-internal-hardware-fault": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-motor-overload": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-overcurrent": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-overvoltage-diagnosis": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
+  },
+  "abb-drive-undervoltage": {
+    "path": "/articles/abb-drive-cover.jpg",
+    "source_id": "abb-acs880-brand-product-photo",
+    "alt": "ABB ACS880 drive shown as a representative ABB product image."
   }
 }

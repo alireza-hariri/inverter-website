@@ -1,0 +1,89 @@
+{
+  "note": "Manufacturer images are subject to their owners' copyright and terms. Verify permission for commercial reuse before publication.",
+  "assets": [
+    {
+      "file": "clean/fuji-frenic-lift-lm1.webp",
+      "product_page": "https://www.fujielectric.com/products/drives_inverters/ac_drives_lv/product_series/frenic-lift.html",
+      "image_url": "https://www.fujielectric.com/commonParts/blockReference/__icsFiles/afieldfile/2025/11/19/acdriveslv_card08.webp",
+      "original_dimensions": "505x337"
+    },
+    {
+      "file": "clean/inovance-md310-sourced.webp",
+      "product_page": "https://www.inovance.com/global/content/details_816_556828.html",
+      "image_url": "https://portal-file.inovance.com/owfile/ProdDoc/XG/01309073-XGL/B00/01309073-XGL_B00.png",
+      "original_dimensions": "5000x5000"
+    },
+    {
+      "file": "clean/growatt-spf-sourced.webp",
+      "product_page": "https://us.growatt.com/products/spf-3000-5000-es",
+      "image_url": "https://us.growatt.com/upload/image/20220823/8cb261a2a2505b1c21e019ff6f86cf2f.png",
+      "original_dimensions": "585x575"
+    },
+    {
+      "file": "clean/goodwe-sdt-sourced.webp",
+      "product_page": "https://en.goodwe.com/sdt-g3",
+      "image_url": "https://en.goodwe.com/Public/Uploads/uploadfile/images/20240422/(Venus)SDTG38-15kW-1.png",
+      "original_dimensions": "1020x1300"
+    },
+    {
+      "file": "clean/sofar-hyd-sourced.webp",
+      "product_page": "https://www.sofarsolar.com/product/residentialstorage/storageinverter/HYD-5-20K-LT1.html",
+      "image_url": "https://www.sofarsolar.com/upload/image/20260509/1778318181685018721.png",
+      "original_dimensions": "625x590"
+    },
+    {
+      "file": "clean/must-pv-sourced.webp",
+      "product_page": "https://www.mustsolar.com/product/pv1800-pro-ii-series-6-2-12kw/",
+      "image_url": "https://www.mustsolar.com/wp-content/uploads/2025/06/pv18-pro-ii2-1.jpg",
+      "original_dimensions": "1200x1200"
+    },
+    {
+      "file": "clean/invt-gd300l-sourced.webp",
+      "product_page": "https://www.invt.com/products/gd300l-series-elevator-drive-45",
+      "image_url": "https://www.invt.com/upload/goodsgallery/2026-07/6a534fdbe6a8a.png",
+      "original_dimensions": "866x487"
+    },
+    {
+      "file": "clean/sma-boy-sourced.webp",
+      "product_page": "https://www.sma.de/en/products/solarinverters/sunny-boy-30-36-40-50-60",
+      "image_url": "https://www.sma.de/fileadmin/_processed_/b/e/csm_Sunny_Boy_3.0-6.0-Tab_82a572ae63.png",
+      "original_dimensions": "402x432"
+    },
+    {
+      "file": "clean/monarch-nice3000-official-v2.webp",
+      "product_page": "https://www.inovance.com/global/content/details_815_403274.html",
+      "image_url": "https://portal-file.inovance.com/upload/image/2026/11/23/4dff4b7e-a168-4601-851c-e9a86b9f64d8.png",
+      "original_dimensions": "1134x1414"
+    },
+    {
+      "file": "clean/hpmont-mont72-official-v2.webp",
+      "product_page": "https://www.hpmont.com.hk/product/48.html",
+      "image_url": "https://www.hpmont.com.hk/uploadfile/file/20230401/1680328320921216.png",
+      "original_dimensions": "1543x2274"
+    },
+    {
+      "file": "clean/ls-is7-official.webp",
+      "product_page": "https://www.lselectricamerica.com/product/1688/is7",
+      "image_url": "https://www.lselectricamerica.com/api/v1/fo/page-files/1064",
+      "original_dimensions": "1080x1080"
+    },
+    {
+      "file": "clean/qma-q7000.webp",
+      "product_page": "https://www.usqma.com/en/product/dedicated-frequency-converter-53.html",
+      "image_url": "https://www.usqma.com/uploads/image/20230629/1688002400876807.jpg",
+      "original_dimensions": "800x600"
+    },
+    {
+      "file": "clean/solax-x3-neo-lv.webp",
+      "product_page": "https://www.solaxpower.com/our-products/x3-neo-lv.html",
+      "image_url": "https://www.solaxpower.com/uploadfile/1/202506/f9f7778cec.png",
+      "original_dimensions": "1000x1000"
+    },
+    {
+      "file": "clean/delta-mh300.webp",
+      "product_page": "https://www.deltaww.com/en-US/products/AC-Motor-Drives/MH300",
+      "image_url": "https://filecenter.deltaww.com/products/Images/2202/202202171217510488001.jpg",
+      "original_dimensions": "1200x800"
+    }
+  ]
+}

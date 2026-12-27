@@ -38,30 +38,28 @@ DELTA_ERROR_ARTICLES = [
     },
     {
         "slug": "delta-inverter-oc-overcurrent",
-        "title_en": "Technical Analysis of OC (Overcurrent) Faults in Siemens Drives",
-        "excerpt_fa": "تحلیل خطای جریان اضافه در درایوهای زیمنس، علت‌های احتمالی در موتور و کابل و بخش قدرت و خطر ریست مکرر.",
-        "excerpt_en": "An analysis of overcurrent faults in Siemens drives, possible motor, cable, and power-stage causes, and the risks of repeated resets.",
+        "title_en": "Delta Drive Overcurrent: Model-Specific OC Diagnosis",
+        "excerpt_fa": "خطای جریان بیش از حد در درایو دلتا می‌تواند به بار، موتور، کابل یا بخش قدرت مربوط باشد؛ کد دقیق به مدل وابسته است.",
+        "excerpt_en": "A Delta overcurrent trip may involve the load, motor, wiring or power stage; the displayed code depends on the exact drive family.",
         "body_en": """
-<p>An <strong>OC (Overcurrent)</strong> fault in Siemens drives, including SINAMICS models, is commonly displayed as F0001. It is a frequent but sensitive protection warning. Repeatedly resetting the drive does not resolve its cause and may worsen damage.</p>
-<h2>Why an OC fault is more than a simple connection issue</h2>
-<ul>
-<li><strong>Motor and cable:</strong> Damaged motor-cable insulation or a shorted motor winding can cause excessive current.</li>
-<li><strong>Current sensing and feedback:</strong> A failed current sensor or its signal-processing path on the control board may report a false overcurrent.</li>
-<li><strong>Power stage:</strong> A leaking or damaged IGBT, or an inaccurate gate-driver circuit, can trigger an OC fault at startup.</li>
-</ul>
-<h2>Why repeated resets can make the damage worse</h2>
-<p>If an IGBT or gate-driver component is already faulty, every reset can turn a small defect into a major power-stage failure. The DC-link capacitors can retain hazardous energy after the supply is disconnected; never open the drive unless it has been safely discharged by a qualified technician.</p>
-<h2>When to contact ElectroGold</h2>
-<p>Check the motor cable and make sure the motor shaft can rotate freely. If the OC fault remains, ElectroGold can analyze waveforms and gate-driver signals to determine whether the fault is external or the drive needs specialist repair. Do not repeatedly reset the unit.</p>
+<p>An <strong>overcurrent indication</strong> means the drive detected current outside a protection limit. Delta drive families can use different code formats and trip conditions, so do not assume that every model displays the same OC code or has the same cause.</p>
+<h2>Possible causes</h2>
+<ul><li>A jammed mechanism, sudden load change or acceleration that is too demanding for the application.</li><li>Motor nameplate data or drive selection that does not match the connected motor and duty.</li><li>A motor, output cable or connection fault.</li><li>If the external circuit is sound, a drive-side current-sensing or power-stage fault may need workshop assessment.</li></ul>
+<h2>Safe next steps</h2>
+<p>Record the complete model, the exact code and when it occurs. Compare those details with the official manual for that Delta series. Do not repeatedly reset the drive, increase current limits or open the unit to test it yourself; the DC link can retain hazardous energy after shutdown. Electrical inspection and internal repair belong to qualified personnel.</p>
+<h2>When the drive needs specialist repair</h2>
+<p>If the fault returns after the load and external motor circuit have been assessed, the drive's sensing and power sections may need workshop diagnosis. ElectroGold can inspect the unit after receiving its model and fault details.</p>
 """,
         "author": "تیم فنی الکتروگلد",
         "image_query": "Delta inverter overcurrent troubleshooting industrial drive",
         "services": ["industrial-inverter-repair"],
         "brands": ["delta"],
-        "seo_title_fa": "تحلیل خطای OC در درایو زیمنس (SINAMICS) | الکتروگلد",
-        "seo_title_en": "Siemens SINAMICS OC (F0001) Fault Analysis | ElectroGold",
-        "seo_description_fa": "علت خطای جریان اضافه OC و کد F0001 در درایوهای زیمنس، خطر ریست مکرر و زمان نیاز به تعمیر تخصصی را بخوانید.",
-        "seo_description_en": "Learn about Siemens SINAMICS OC/F0001 causes, the risks of repeated resets, and when specialist drive repair is needed.",
+        "focus_keyword_fa": "خطای اضافه‌جریان درایو دلتا",
+        "focus_keyword_en": "Delta drive overcurrent fault",
+        "seo_title_fa": "خطای اضافه‌جریان درایو دلتا (OC) | الکتروگلد",
+        "seo_title_en": "Delta Drive Overcurrent Diagnosis | ElectroGold",
+        "seo_description_fa": "علت‌های احتمالی اضافه‌جریان در درایو دلتا و بررسی ایمن بار، موتور و کابل؛ کد دقیق را با مدل دستگاه تطبیق دهید.",
+        "seo_description_en": "Review possible Delta overcurrent causes and safe checks for load, motor and wiring; confirm the code with the exact model.",
     },
     {
         "slug": "delta-inverter-oh-overheat",

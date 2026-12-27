@@ -216,6 +216,10 @@ _source_articles = json.loads(
 
 
 def _format_persian_body(raw):
+    # Hand-edited HTML is already structured; the backend will sanitize it in
+    # richtext.render. Do not escape the tags into visible text.
+    if re.search(r"<\s*(?:p|h[2-4]|ul|ol|li|strong|em)\b", raw, re.IGNORECASE):
+        return raw.strip()
     blocks = [block.strip() for block in re.split(r"\n\s*\n", raw) if block.strip()]
     rendered = []
     for block in blocks:
@@ -241,3 +245,8 @@ for _article in SOLARX_ERROR_ARTICLES:
     _source = _source_articles[_article["slug"]]
     _article["title_fa"] = _source["title_fa"]
     _article["body_fa"] = _format_persian_body(_source["body_fa"])
+    # The catalogue brand is SolaX Power (سولاکس), not "SolarX".
+    for _field in ("title_fa", "title_en", "excerpt_fa", "excerpt_en", "body_fa", "body_en",
+                   "seo_title_fa", "seo_title_en", "seo_description_fa", "seo_description_en"):
+        if _article.get(_field):
+            _article[_field] = _article[_field].replace("SolarX", "SolaX").replace("سولارکس", "سولاکس")

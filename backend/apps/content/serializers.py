@@ -44,8 +44,8 @@ def seo_block(obj, lang):
 
 SERVICE_BRAND_ORDER = {
     "elevator-inverter-repair": (
-        "siemens", "delta", "yaskawa", "ls", "fuji", "danfoss", "abb", "inovance", "sbt",
-        "monarch", "kyuma", "hpmont", "zilabeg",
+        "siemens", "delta", "yaskawa", "ls", "fuji", "danfoss", "abb", "inovance",
+        "monarch", "kyuma", "hpmont",
     ),
     "industrial-inverter-repair": (
         "siemens", "delta", "yaskawa", "fuji", "danfoss", "abb", "ls", "schneider", "inovance",

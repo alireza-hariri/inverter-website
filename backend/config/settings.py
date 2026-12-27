@@ -64,6 +64,12 @@ TELEGRAM_TIMEOUT = env.TELEGRAM_TIMEOUT
 TELEGRAM_PROXY = env.TELEGRAM_PROXY
 TELEGRAM_BASE_URL = env.TELEGRAM_BASE_URL
 
+# Bale inquiry notifications. These credentials stay on the backend only.
+BALE_BOT_TOKEN = env.BALE_BOT_TOKEN
+BALE_CHAT_ID = env.BALE_CHAT_ID
+BALE_WEBHOOK_SECRET = env.BALE_WEBHOOK_SECRET
+BALE_TIMEOUT = env.BALE_TIMEOUT
+
 # Kavenegar SMS. Keep the API key server-side; it must never reach the frontend.
 KAVENEGAR_API_KEY = env.KAVENEGAR_API_KEY
 KAVENEGAR_SENDER = env.KAVENEGAR_SENDER

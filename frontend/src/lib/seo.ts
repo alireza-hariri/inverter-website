@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import type { Lang } from "./i18n";
 import type { Faq, PageSeo, SeoBlock, SeoSettings } from "@/types/content";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://electrogold.example.com").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://electrogold.ir").replace(/\/+$/, "");
 
 export function siteUrl(lang: Lang, ...parts: string[]): string {
   return `${SITE_URL}/${lang}${parts.length ? "/" + parts.join("/") : ""}`;

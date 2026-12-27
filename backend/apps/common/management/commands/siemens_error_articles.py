@@ -262,10 +262,10 @@ SIEMENS_ERROR_ARTICLES = [
     {
         "slug": "siemens-drive-f0021-output-phase-loss",
         "title_en": "Siemens Drive F0021 Output Phase Loss: Motor Connection Checks",
-        "excerpt_fa": "خطای F0021 به فاز خروجی مربوط است؛ کابل، موتور و IGBT را بررسی کنید و آن را با F0020 ورودی اشتباه نگیرید.",
+        "excerpt_fa": "در برخی خانواده‌های زیمنس، F0021 به فاز خروجی مربوط است؛ معنی دقیق را با مدل درایو تطبیق دهید.",
         "excerpt_en": "F0021 concerns the output phase. Check the motor cable, motor, and IGBTs, and distinguish it from input fault F0020.",
         "body_en": """
-<p><strong>F0021</strong> indicates output phase loss on Siemens drives: current on one of the U, V, or W phases may be absent or severely unbalanced. Unlike F0020, which concerns the input, F0021 points to the motor, motor cable, or drive output stage.</p>
+<p>On Siemens drive families that use <strong>F0021</strong> for output phase loss, the drive has detected an abnormal output-phase condition. Confirm that definition in the manual for the installed model; do not confuse it with F0020 where that family uses F0020 for an input-phase fault.</p>
 <h2>Step-by-step checks</h2>
 <h3>Inspect connections</h3>
 <p>Before any work, isolate the supply and ensure the DC-bus capacitors are discharged. Check the drive's U/V/W terminals and the motor terminal box for loose wires, discoloration, or signs of burning.</p>

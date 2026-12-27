@@ -26,6 +26,7 @@ site stops showing it.
 import html
 import json
 from pathlib import Path
+import re
 import requests
 from django.conf import settings as app_settings
 from django.contrib.auth import get_user_model
@@ -33,6 +34,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.common.management.commands.delta_error_articles import DELTA_ERROR_ARTICLES, DELTA_OV_ARTICLE_SOURCE
+from apps.common.management.commands.abb_error_articles import ABB_ERROR_ARTICLES
+from apps.common.management.commands.danfoss_error_articles import DANFOSS_ERROR_ARTICLES, DANFOSS_FC301_302_MANUAL_URL
 from apps.common.management.commands.brand_fault_tables import BRAND_MODEL_FAULT_TABLES
 from apps.common.management.commands.brand_fault_tables import BRAND_MODEL_FAULT_TABLES
 from apps.common.management.commands.siemens_error_articles import SIEMENS_ERROR_ARTICLES
@@ -40,6 +43,7 @@ from apps.common.management.commands.yaskawa_error_articles import YASKAWA_ERROR
 from apps.common.management.commands.schneider_error_articles import SCHNEIDER_ERROR_ARTICLES
 from apps.common.management.commands.growatt_error_articles import GROWATT_ERROR_ARTICLES
 from apps.common.management.commands.invt_error_articles import INVT_ERROR_ARTICLES
+from apps.common.management.commands.qma_error_articles import QMA_ERROR_ARTICLES
 from apps.common.management.commands.solarx_error_articles import SOLARX_ERROR_ARTICLES
 from apps.common.management.commands.comparison_articles import GENERAL_COMPARISON_ARTICLES
 from apps.common.management.commands.elevator_inverter_lifecycle_article import ELEVATOR_INVERTER_LIFECYCLE_ARTICLE
@@ -69,7 +73,6 @@ BRAND_LOGO_PATHS = {
     "fuji": "/brands/fuji.svg",
     "danfoss": "/brands/danfoss.svg",
     "abb": "/brands/abb.svg",
-    "sbt": "/brands/sbt.svg",
     "kyuma": "/brands/qma.svg",
     "solarx": "/brands/solarx.svg",
     "voltronic": "/brands/voltronic.svg",
@@ -84,7 +87,6 @@ BRAND_LOGO_PATHS = {
     "yaskawa": "/brands/yaskawa.svg",
     "monarch": "/brands/monarch.svg",
     "hpmont": "/brands/hpmont.svg",
-    "zilabeg": "/brands/zilabeg.svg",
     "delta": "/brands/delta.svg",
     "inovance": "/brands/inovance.svg",
     "growatt": "/brands/growatt.svg",
@@ -107,6 +109,19 @@ PREVIOUS_ARTICLE_IMAGE_PATHS = {
     "/articles/drive-board-repair.webp",
     "/articles/solar-inverter-service.webp",
     "/articles/solar-inverter-outdoor.webp",
+    # QMA fault guides now use documentary workshop photography instead of
+    # their previous schematic covers; migrate existing rows to the new photos.
+    "/articles/qma-drive-cover.jpg",
+    "/articles/qma-drive-brake-error-be-cover.webp",
+    "/articles/qma-drive-communication-error-ce-cover.webp",
+    "/articles/qma-drive-encoder-error-cover.webp",
+    "/articles/qma-drive-ground-fault-ef-cover.webp",
+    "/articles/qma-drive-overcurrent-oc-cover.webp",
+    "/articles/qma-drive-overheating-oh-cover.webp",
+    "/articles/qma-drive-speed-deviation-sd-cover.webp",
+    "/articles/qma-drive-undervoltage-uv-cover.webp",
+    "/articles/qma-drive-overvoltage-ov-cover.webp",
+    "/articles/qma-drive-phase-loss-pl-cover.webp",
 }
 ARTICLE_IMAGE_MANIFEST = json.loads(
     Path(__file__).with_name("article_image_manifest.json").read_text(encoding="utf-8")
@@ -119,34 +134,40 @@ def article_image_path(record):
 
 SERVICES = [
     {"slug": "elevator-inverter-repair", "category": "elevator",
-     "title_fa": "خدمات اینورتر آسانسور", "title_en": "Elevator Inverter Services",
-     "summary_fa": "تعمیر تخصصی و بازسازی اینورترهای آسانسور؛ عیب‌یابی خطاهای کنترلی، انکودر، برد قدرت و سیستم ترمز.",
-     "summary_en": "Specialist elevator-inverter repair and reconditioning, including control, encoder, power-stage and braking diagnostics.",
+     "title_fa": "تعمیر اینورتر آسانسور", "title_en": "Elevator Inverter Repair",
+     "summary_fa": "عیب‌یابی و تعمیر اینورتر آسانسور با بررسی برد قدرت و کنترل، انکودر، ترمز و خطاهای حرکتی؛ اعلام هزینه و زمان پیش از شروع تعمیر.",
+     "summary_en": "Elevator-drive diagnostics and repair, including power and control boards, encoder, brake and motion faults—with an estimate before work begins.",
      "body_fa": ELEVATOR_SERVICE_BODY_FA,
      "body_en": ELEVATOR_SERVICE_BODY_EN,
-     "seo_title_fa": "تعمیر تخصصی و بازسازی اینورتر آسانسور | الکتروگلد", "seo_title_en": "Specialist Elevator Inverter Repair | ElectroGold",
-     "seo_description_fa": "تعمیر و بازسازی تخصصی اینورتر آسانسور با عیب‌یابی برد قدرت و کنترل، بررسی انکودر، ترمز و تست زیر بار.",
-     "seo_description_en": "Specialist elevator-drive repair and reconditioning with control, encoder and braking diagnostics plus load testing.",
+     "seo_title_fa": "تعمیر اینورتر آسانسور و درایو | الکتروگلد", "seo_title_en": "Elevator Inverter Repair | ElectroGold",
+     "seo_description_fa": "عیب‌یابی و تعمیر اینورتر آسانسور؛ بررسی برد قدرت و کنترل، انکودر و ترمز، اعلام هزینه پیش از تعمیر و تست عملکرد پس از کار.",
+     "seo_description_en": "Elevator inverter repair with power, control, encoder and brake diagnostics, a clear estimate before work, and functional testing after repair.",
+     "focus_keyword_fa": "تعمیر اینورتر آسانسور", "focus_keyword_en": "elevator inverter repair",
+     "image_alt_fa": "درایو آسانسور برای عیب‌یابی و تعمیر", "image_alt_en": "Elevator drive prepared for diagnostics and repair",
      "image_query": "elevator control panel inverter repair"},
     {"slug": "industrial-inverter-repair", "category": "industrial",
-     "title_fa": "خدمات درایوهای صنعتی", "title_en": "Industrial Drive Services",
-     "summary_fa": "تعمیر و بازسازی تخصصی درایوهای صنعتی برای افزایش پایداری و کاهش توقف خط تولید.",
-     "summary_en": "Specialist industrial-drive repair and reconditioning to improve reliability and reduce production downtime.",
+     "title_fa": "تعمیر درایو صنعتی", "title_en": "Industrial Drive Repair",
+     "summary_fa": "عیب‌یابی و تعمیر درایو صنعتی (VFD) با بررسی بخش قدرت، کنترل، خطاهای حفاظتی و ارتباطی؛ برآورد هزینه و زمان پیش از شروع تعمیر.",
+     "summary_en": "Industrial VFD diagnostics and repair covering power, control, protection and communication faults—with a cost and time estimate before work begins.",
      "body_fa": INDUSTRIAL_SERVICE_BODY_FA,
      "body_en": INDUSTRIAL_SERVICE_BODY_EN,
-     "seo_title_fa": "تعمیر تخصصی و بازسازی درایوهای صنعتی | الکتروگلد", "seo_title_en": "Industrial Drive Repair & Reconditioning | ElectroGold",
-     "seo_description_fa": "عیب‌یابی نویز، بازسازی برد قدرت، تنظیم کنترل و رفع خطاهای ارتباطی در درایوهای صنعتی.",
-     "seo_description_en": "Industrial drive diagnostics, power-stage reconditioning, control tuning and fieldbus communication repair.",
+     "seo_title_fa": "تعمیر درایو صنعتی و اینورتر VFD | الکتروگلد", "seo_title_en": "Industrial VFD Repair | ElectroGold",
+     "seo_description_fa": "تعمیر درایو صنعتی و اینورتر VFD با بررسی برد قدرت، کنترل و خطاهای حفاظتی؛ برآورد هزینه پیش از شروع و تست عملکرد پس از تعمیر.",
+     "seo_description_en": "Industrial VFD repair with power-stage, control and protection diagnostics, an estimate before work, and functional testing after repair.",
+     "focus_keyword_fa": "تعمیر درایو صنعتی", "focus_keyword_en": "industrial drive repair",
+     "image_alt_fa": "درایو صنعتی برای بررسی و تعمیر", "image_alt_en": "Industrial drive under inspection",
      "image_query": "industrial variable frequency drive factory"},
     {"slug": "solar-inverter-repair", "category": "solar",
-     "title_fa": "خدمات نیروگاه‌های خورشیدی/سانورتر", "title_en": "Solar Power Plant & Inverter Services",
-     "summary_fa": "تعمیر تخصصی و بهینه‌سازی سانورتر، MPPT، مدارهای DC/AC، مانیتورینگ و حفاظت نیروگاه خورشیدی.",
-     "summary_en": "Specialist solar-inverter optimization, MPPT, DC/AC circuit, monitoring and solar-plant protection services.",
+     "title_fa": "تعمیر اینورتر خورشیدی و سانورتر", "title_en": "Solar Inverter & Sanverter Repair",
+     "summary_fa": "عیب‌یابی و تعمیر اینورتر خورشیدی و سانورتر با بررسی MPPT، ورودی پنل، خروجی AC و ارتباطات؛ اعلام برآورد پس از بررسی دستگاه.",
+     "summary_en": "Solar-inverter and sanverter diagnostics covering MPPT, PV input, AC output and communications—with an estimate after inspection.",
      "body_fa": SOLAR_SERVICE_BODY_FA,
      "body_en": SOLAR_SERVICE_BODY_EN,
-     "seo_title_fa": "تعمیر و بهینه‌سازی سانورتر و اینورتر خورشیدی | الکتروگلد", "seo_title_en": "Solar Inverter Repair & Optimization | ElectroGold",
-     "seo_description_fa": "تعمیر و بهینه‌سازی سانورتر با عیب‌یابی MPPT، مدارهای DC/AC، مانیتورینگ و حفاظت در برابر نوسانات شبکه.",
-     "seo_description_en": "Solar-inverter service with MPPT, DC/AC, monitoring and surge-protection diagnostics.",
+     "seo_title_fa": "تعمیر سانورتر و اینورتر خورشیدی | الکتروگلد", "seo_title_en": "Solar Inverter Repair | ElectroGold",
+     "seo_description_fa": "عیب‌یابی و تعمیر اینورتر خورشیدی و سانورتر؛ بررسی MPPT، ورودی پنل، خروجی AC و ارتباطات، با برآورد هزینه پیش از شروع تعمیر.",
+     "seo_description_en": "Solar inverter and sanverter repair with MPPT, PV input, AC output and communication diagnostics, plus an estimate before work begins.",
+     "focus_keyword_fa": "تعمیر اینورتر خورشیدی", "focus_keyword_en": "solar inverter repair",
+     "image_alt_fa": "اینورتر خورشیدی در سامانهٔ برق خورشیدی", "image_alt_en": "Solar inverter in a photovoltaic system",
      "image_query": "solar inverter installation panels"},
 ]
 
@@ -169,12 +190,6 @@ BRANDS = [
      "seo_title_fa": "تعمیر اینورتر اچ‌پی‌مونت | الکتروگلد", "seo_title_en": "HPMont Inverter Repair | ElectroGold",
      "seo_description_fa": "عیب‌یابی و تعمیر اچ‌پی‌مونت.", "seo_description_en": "HPMont diagnostics and repair.",
      "image_query": "elevator machine room equipment", "services": ["elevator-inverter-repair"]},
-     {"slug": "zilabeg", "category": "elevator", "name_fa": "زیل‌آبگ", "name_en": "Ziehl-Abegg",
-      "description_fa": "تعمیر درایوها و تجهیزات محرکهٔ آسانسور زیل‌آبگ.", "description_en": "Repair of Ziehl-Abegg elevator drives and traction equipment.",
-      "content_fa": "سرویس موتور و درایو زیل‌آبگ.", "content_en": "Ziehl-Abegg motor and drive service.",
-      "seo_title_fa": "تعمیر درایو زیل‌آبگ | الکتروگلد", "seo_title_en": "Ziehl-Abegg Drive Repair | ElectroGold",
-      "seo_description_fa": "عیب‌یابی و تعمیر درایوهای آسانسوری زیل‌آبگ.", "seo_description_en": "Diagnostics and repair for Ziehl-Abegg elevator drives.",
-     "image_query": "elevator motor machine", "services": ["elevator-inverter-repair"]},
      {"slug": "delta", "category": "industrial", "name_fa": "دلتا", "name_en": "Delta",
       "description_fa": "عیب‌یابی و تعمیر تخصصی انواع اینورتر و درایو دلتا (Delta VFD).", "description_en": "Specialist diagnostics and repair for Delta inverters and drives (Delta VFD).",
      "content_fa": "تعمیر درایوهای دلتا.", "content_en": "Delta drive repair.",
@@ -229,12 +244,6 @@ BRANDS = [
      "seo_title_fa": "تعمیر درایو ABB | الکتروگلد", "seo_title_en": "ABB Drive Repair | ElectroGold",
      "seo_description_fa": "عیب‌یابی درایوهای ای‌بی‌بی در سیستم‌های آسانسوری، صنعتی و خورشیدی.", "seo_description_en": "ABB drive diagnostics for elevator, industrial and solar systems.",
       "image_query": "ABB elevator inverter drive", "services": ["elevator-inverter-repair", "industrial-inverter-repair", "solar-inverter-repair"]},
-    {"slug": "sbt", "category": "elevator", "name_fa": "اس‌بی‌تی", "name_en": "SBT",
-     "description_fa": "خدمات تخصصی و تعمیر درایوهای اس‌بی‌تی.", "description_en": "Specialist service and repair for SBT drives.",
-     "content_fa": "عیب‌یابی و تعمیر درایوهای SBT در کاربردهای آسانسوری.", "content_en": "Diagnostics and repair for SBT drives in elevator applications.",
-     "seo_title_fa": "تعمیر درایو SBT | الکتروگلد", "seo_title_en": "SBT Drive Repair | ElectroGold",
-     "seo_description_fa": "خدمات تعمیر و عیب‌یابی درایوهای اس‌بی‌تی.", "seo_description_en": "SBT drive troubleshooting and repair services.",
-     "image_query": "SBT elevator drive inverter", "services": ["elevator-inverter-repair"]},
     {"slug": "kyuma", "category": "elevator", "name_fa": "QMA", "name_en": "QMA",
      "description_fa": "خدمات تعمیر و پشتیبانی درایوهای QMA.", "description_en": "Repair and technical support for QMA drives.",
      "content_fa": "عیب‌یابی و تعمیر درایوهای QMA در کاربردهای آسانسوری.", "content_en": "Diagnostics and repair for QMA drives in elevator applications.",
@@ -588,10 +597,6 @@ BRAND_INTRO_COPY = {
         "درایوهای اچ‌پی‌مونت (HPMont) در فهرست این سایت برای تجهیزات آسانسوری قرار دارند. عیب‌یابی با شناسایی مدل و ثبت کد و زمان بروز خطا شروع می‌شود؛ سپس تنظیمات موتور، اتصالات فرمان و قدرت و عملکرد درایو در شرایط ایمن بررسی می‌شود.",
         "HPMont drives are listed here under elevator equipment. Diagnosis begins by identifying the model and recording the code and fault timing, then checks motor settings, control and power connections, and drive operation under safe test conditions.",
     ),
-    "zilabeg": (
-        "خدمات زیل‌آبگ (Ziehl-Abegg) در این فهرست به تجهیزات محرکه و درایوهای آسانسوری مربوط است. برای پیدا کردن منشأ ایراد، رفتار موتور و حرکت کابین با کد ثبت‌شده مقایسه می‌شود و اتصالات، تنظیمات و بخش‌های قدرت و کنترل متناسب با مدل بررسی می‌شوند.",
-        "Ziehl-Abegg service in this catalogue focuses on elevator drive equipment. To locate a fault, motor and car behavior is considered alongside the recorded code, while connections, settings and model-specific power and control sections are checked.",
-    ),
     "delta": (
         "خانوادهٔ درایوهای دلتا از مدل‌های عمومی و فشرده تا سری‌های سنگین و آسانسوری را دربرمی‌گیرد؛ از جمله VFD-EL، MS300، C2000 و VFD-VL. چون کدهایی مانند LV، OV و OL ممکن است بین سری‌ها تفاوت داشته باشند، عیب‌یابی را با مدل دقیق آغاز می‌کنیم و سپس بار، موتور، کابل و مدار قدرت را بررسی می‌کنیم.",
         "Delta drive families range from compact general-purpose models to heavy-duty and elevator series, including VFD-EL, MS300, C2000 and VFD-VL. Since codes such as LV, OV and OL can vary by series, diagnosis starts with the exact model, then checks the load, motor, cabling and power stage.",
@@ -627,10 +632,6 @@ BRAND_INTRO_COPY = {
     "abb": (
         "درایوهای ABB (ای‌بی‌بی) در فهرست خدمات برای کاربردهای آسانسوری، صنعتی و خورشیدی پوشش داده شده‌اند. مسیر تعمیر با تعیین سری و کاربرد دستگاه مشخص می‌شود؛ سپس کد خطا، شرایط ورودی و خروجی و اجزای مرتبط با همان کاربرد بررسی می‌شوند تا تست نهایی نیز با نوع درایو هماهنگ باشد.",
         "ABB is covered here across elevator, industrial and solar-drive applications. The repair path depends on the drive family and use case; technicians check the fault code, input/output conditions and relevant hardware, then test the unit for its intended application.",
-    ),
-    "sbt": (
-        "درایوهای اس‌بی‌تی (SBT) در فهرست خدمات ما به کاربردهای آسانسوری مربوط‌اند. برای تعمیر یک مدل مشخص، شمارهٔ مدل و کد خطا اهمیت دارد؛ بررسی می‌تواند شامل فرمان حرکت، اتصالات موتور و ترمز، پارامترهای درایو و تست عملکرد پس از تعمیر باشد.",
-        "SBT is listed here for elevator drives. The exact model number and fault code are essential when identifying or repairing a unit; checks may include motion commands, motor and brake connections, drive parameters and post-repair functional testing.",
     ),
     "kyuma": (
         "QMA در این سایت به‌عنوان برند درایو آسانسوری معرفی شده است. هنگام عیب‌یابی، مدل دقیق و کد نمایش‌داده‌شده همراه با علائم حرکت بررسی می‌شوند؛ سپس اتصالات، پارامترهای موتور و بخش‌های قدرت و کنترل متناسب با دستگاه ارزیابی و عملکرد آن تست می‌شود.",
@@ -691,10 +692,6 @@ BRAND_INTRO_DETAILS = {
         "در کاربرد آسانسوری، زمان بروز خطا نسبت به شروع حرکت و عملکرد ترمز سرنخ مهمی است. تنظیمات و اتصالات باید با مدل نصب‌شده تطبیق داده شوند؛ مقادیر یک مدل را نباید بدون بررسی به مدل دیگر منتقل کرد.",
         "In elevator applications, fault timing around startup and brake operation can provide useful clues. Settings and connections must be matched to the installed model; values should not be copied between models without verification.",
     ),
-    "zilabeg": (
-        "ثبت این‌که ایراد هنگام استارت، حرکت یا توقف رخ می‌دهد به تفکیک مشکل درایو از موتور و سامانهٔ آسانسور کمک می‌کند. پس از تعمیر، حرکت و توقف باید در شرایط کنترل‌شده بررسی شوند.",
-        "Recording whether a fault occurs at startup, during travel or while stopping helps distinguish a drive issue from motor or elevator-system problems. Motion and stopping should be checked under controlled conditions after repair.",
-    ),
     "delta": (
         "برای نمونه، اضافه‌جریان هنگام شتاب‌گیری با اضافه‌ولتاژ هنگام کاهش سرعت علت و مسیر بررسی یکسانی ندارد. کد، مدل و لحظهٔ بروز خطا را با هم ثبت کنید؛ لینک جدول فقط به مقاله‌ای می‌رود که با همان خانوادهٔ خطا مرتبط است.",
         "For example, acceleration overcurrent and deceleration overvoltage have different likely causes and diagnostic paths. Record the code, model and timing together; table links are provided only where a relevant fault guide exists.",
@@ -730,10 +727,6 @@ BRAND_INTRO_DETAILS = {
     "abb": (
         "درایوهای این برند در چند نوع کاربرد این سایت دیده می‌شوند، اما روش بررسی هرکدام یکی نیست. مشخص کردن این‌که دستگاه آسانسوری، صنعتی یا خورشیدی است، کمک می‌کند عیب‌یابی از بخش درست—موتور و بار، ورودی/خروجی یا سمت PV—شروع شود.",
         "This brand appears in several application areas on our site, but their diagnostic paths differ. Identifying whether the unit is elevator, industrial or solar helps start with the right area: motor/load, AC input/output or the PV side.",
-    ),
-    "sbt": (
-        "برای جلوگیری از تعویض یا تنظیم اشتباه، اطلاعات پلاک درایو و مدل کنترلر آسانسور هنگام پذیرش ثبت می‌شود. ارزیابی نهایی شامل بررسی ایمن مدارها و آزمون عملکرد در محدودهٔ مناسب دستگاه است.",
-        "To avoid incorrect replacement or settings, the drive nameplate and elevator-controller model are recorded at intake. Final assessment includes safe circuit checks and an operational test appropriate to the equipment.",
     ),
     "kyuma": (
         "نام مدل و سامانهٔ کنترلی متصل، مبنای انتخاب روش بررسی QMA است. کدها و تنظیمات باید از مستندات همان دستگاه گرفته شوند و پس از تعمیر، هماهنگی درایو با موتور و فرمان‌های آسانسور بررسی شود.",
@@ -818,10 +811,6 @@ BRAND_DIAGNOSTIC_CONTEXT = {
         "پیش از ارزیابی، مدل و توان درایو، کاربرد آن و اطلاعات پلاک موتور کنار هم ثبت می‌شوند؛ وجود خانواده‌های متفاوت به این معناست که کد یکسان می‌تواند زمینهٔ متفاوتی داشته باشد. گزارش زمان رخداد خطا و تغییرات اخیر در بار یا تنظیمات نیز در تشخیص اولیه اهمیت دارد.",
         "Before assessment, record the drive model and rating, its application and the motor nameplate data; the range of product families means the same code can have different context. Fault timing and any recent load or setting changes are also useful for initial diagnosis.",
     ),
-    "sbt": (
-        "برای بررسی کاربرد آسانسوری، مدل درایو و کنترلر متصل، کد خطا و شرح رفتار کابین هنگام بروز آن ثبت می‌شود. این داده‌ها کمک می‌کنند ارتباط میان فرمان‌ها و عملکرد موتور بررسی شود و آزمون نهایی با نوع سامانه هماهنگ باشد؛ تغییر پارامترها بدون شناخت مدل توصیه نمی‌شود.",
-        "For an elevator application, record the drive and connected controller models, the fault code and how the car behaves when it occurs. This helps assess the relationship between commands and motor operation and match the final test to the system; changing parameters without identifying the model is not recommended.",
-    ),
     "monarch": (
         "در خطاهای آسانسوری، تنها نمایشگر درایو کافی نیست؛ زمان توقف، تراز کابین، جهت حرکت و پیام‌های کنترلر نیز سرنخ هستند. ثبت این علائم پیش از پاک شدن خطا، ارزیابی ارتباط درایو با موتور و کنترلر را هدفمندتر می‌کند و از نسبت دادن عجولانهٔ هر مشکل حرکتی به درایو جلوگیری می‌کند.",
         "For elevator faults, the drive display alone is not enough; stopping time, car leveling, travel direction and controller messages are also useful clues. Recording these symptoms before clearing the fault helps assess drive, motor and controller interactions and avoids attributing every motion issue to the drive.",
@@ -833,10 +822,6 @@ BRAND_DIAGNOSTIC_CONTEXT = {
     "hpmont": (
         "اگر خطا فقط در شرایط خاصی مانند شروع حرکت یا پس از چند بار کارکرد ظاهر می‌شود، همان الگو را ثبت کنید. مدل کامل، کد و ارتباط زمانی آن با فرمان‌ها برای تفکیک مشکل درایو از سیم‌کشی، موتور یا سامانهٔ کنترل مفید است؛ نتیجه نیز باید با همان پیکربندی نصب‌شده سنجیده شود.",
         "If a fault appears only under certain conditions, such as startup or after repeated operation, record that pattern. The full model, code and its timing relative to commands help distinguish drive issues from wiring, motor or control-system issues; the result should be checked against the installed configuration.",
-    ),
-    "zilabeg": (
-        "در گزارش خرابی، مشخص کنید مشکل در استارت، حرکت پیوسته یا توقف رخ می‌دهد و آیا با صدای غیرعادی یا تغییر رفتار موتور همراه است. این شرح در کنار مدل و کد خطا، محدودهٔ بررسی را روشن‌تر می‌کند؛ پس از تعمیر نیز عملکرد دستگاه باید در شرایط کنترل‌شده ارزیابی شود.",
-        "In the fault report, note whether the issue occurs at startup, during travel or while stopping, and whether it comes with unusual noise or a change in motor behavior. This description, together with the model and code, narrows the assessment; operation should also be evaluated under controlled conditions after repair.",
     ),
     "growatt": (
         "برای اینورتر خورشیدی، مدل، کد، زمان رخداد و وضعیت تولید سامانه را ثبت کنید و مشخص سازید دستگاه متصل به شبکه است یا امکانات دیگری دارد. بررسی داده‌های ورودی پنل و وضعیت شبکه به تفکیک افت تولید ناشی از شرایط بیرونی از ایراد احتمالی خود دستگاه کمک می‌کند؛ اندازه‌گیری بخش DC باید به فرد واجد صلاحیت سپرده شود.",
@@ -975,16 +960,6 @@ BRAND_PROFILE_DATA = {
         "faults_en": "OC trips during acceleration, deceleration or heavy load, voltage faults, overload, overheating, phase loss and communication errors are common examples; in some families OC1/OC2/OC3 distinguish operating stages.",
         "official_url": "https://www.inovance.eu/",
     },
-    "sbt": {
-        "country_fa": "ایران؛ تولیدکنندهٔ ایرانی تجهیزات کنترل و درایو", "country_en": "Iran; an Iranian manufacturer of control and drive equipment",
-        "models_fa": "درایوهای آسانسوری L450 در نسخه‌ها و توان‌های مختلف و خانوادهٔ L1000 در منابع رسمی شرکت معرفی شده‌اند؛ مدل دقیق را از پلاک بخوانید.",
-        "models_en": "The manufacturer lists L450 elevator-drive variants and the L1000 family in its official materials; confirm the exact model from the nameplate.",
-        "uses_fa": "درایو آسانسوری برای موتورهای القایی و PM؛ شرکت همچنین کاربردهای صنعتی، پمپ، فن و اتوماسیون را در سبد خود معرفی می‌کند.",
-        "uses_en": "Elevator drives for induction and PM motors; the company also lists industrial, pump, fan and automation applications.",
-        "faults_fa": "در کاربرد آسانسوری، خطاهای اضافه‌جریان، اضافه‌ولتاژ هنگام توقف، افت ولتاژ، فیدبک/انکودر، فرمان ترمز و ارتباط با کنترلر باید با وضعیت حرکت کابین و مدل درایو سنجیده شوند؛ این فهرست آمار رسمی خرابی نیست.",
-        "faults_en": "For elevator applications, overcurrent, stopping overvoltage, undervoltage, feedback/encoder, brake-command and controller-communication issues should be considered with car behavior and the drive model; this is not a statistical failure ranking.",
-        "official_url": "https://sbtelectric.com/about-us?lang=en",
-    },
     "monarch": {
         "country_fa": "چین؛ خانوادهٔ محصولات آسانسوری وابسته به Inovance", "country_en": "China; the elevator product family is associated with Inovance",
         "models_fa": "NICE100+، NICE1000+، NICE3000+ و NICE900 برای کنترل/درایو آسانسور و اپراتور درب؛ کاربرد هر مدل متفاوت است.",
@@ -1014,16 +989,6 @@ BRAND_PROFILE_DATA = {
         "faults_fa": "اضافه‌جریان در شتاب یا بار زیاد، اضافه‌ولتاژ در توقف، خطای فیدبک/انکودر، دمای بالا و اختلال ورودی‌های کنترل از موارد بررسی‌اند. علائم آسانسور را با کد ثبت کنید و معنی کد را از منوال همان خانواده بخوانید.",
         "faults_en": "Overcurrent during acceleration or heavy load, stopping overvoltage, feedback/encoder faults, overheating and control-input issues are diagnostic areas. Record elevator symptoms with the code and use the manual for that family.",
         "official_url": "https://www.hpmont.com.hk/product.html",
-    },
-    "zilabeg": {
-        "country_fa": "آلمان", "country_en": "Germany",
-        "models_fa": "ZAdyn4C، ZAdyn4Bplus و ZAdynpro برای کنترل موتور آسانسور؛ خانواده‌های ZAtop و ZAsyn نیز در سبد محرکهٔ آسانسور این شرکت هستند.",
-        "models_en": "ZAdyn4C, ZAdyn4Bplus and ZAdynpro elevator drives; ZAtop and ZAsyn are also part of the company's elevator-drive portfolio.",
-        "uses_fa": "کنترل دقیق سرعت و تراز آسانسورهای کششی، موتورهای سنکرون و آسنکرون و پروژه‌های نوسازی؛ برخی سامانه‌ها بازیابی انرژی هم دارند.",
-        "uses_en": "Precise speed and leveling control for traction elevators, synchronous and asynchronous motors, and modernization projects; some systems include energy recovery.",
-        "faults_fa": "خطای انکودر/فیدبک می‌تواند با تراز نامنظم یا حرکت ناپایدار همراه شود؛ اضافه‌جریان، اضافه‌ولتاژ هنگام حرکت احیاکننده و خطای ترمز نیز بر اساس مدل بررسی می‌شوند.",
-        "faults_en": "Encoder/feedback faults may coincide with irregular leveling or motion; overcurrent, regenerative overvoltage and brake-related faults are assessed for the exact model.",
-        "official_url": "https://www.ziehl-abegg.com/en-ie/products/zadyn-frequency-inverter",
     },
     "growatt": {
         "country_fa": "چین", "country_en": "China",
@@ -1162,10 +1127,6 @@ BRAND_MODEL_TABLES.update({
         "fa": [("ACS180 / ACS380", "ماشین‌آلات", "درایوهای فشرده برای سازندگان ماشین"), ("ACS580 / ACH580", "عمومی و HVAC", "کاربرد عمومی، فن و پمپ"), ("ACS880", "صنعت و فرایند", "کنترل پیشرفته و کاربردهای سنگین")],
         "en": [("ACS180 / ACS380", "Machinery", "Compact drives for machine builders"), ("ACS580 / ACH580", "General purpose and HVAC", "General applications, fans and pumps"), ("ACS880", "Industry and process", "Advanced control and demanding applications")],
     },
-    "sbt": {
-        "fa": [("L450S", "آسانسور", "نسخهٔ تک‌فاز؛ توان و سازگاری را از پلاک کنترل کنید"), ("L450N / L450U", "آسانسور", "نسخه‌های سه‌فاز در چند توان"), ("L1000", "آسانسور", "خانوادهٔ درایو آسانسوری در منابع شرکت")],
-        "en": [("L450S", "Elevators", "Single-phase variant; verify rating and compatibility on the nameplate"), ("L450N / L450U", "Elevators", "Three-phase variants in multiple ratings"), ("L1000", "Elevators", "Elevator-drive family listed in company materials")],
-    },
     "monarch": {
         "fa": [("NICE100+ / NICE1000+", "آسانسور", "کنترل/درایو یکپارچه برای برخی سامانه‌ها"), ("NICE300+ / NICE3000+", "آسانسور", "کنترل حرکت و درایو یکپارچه"), ("NICE900", "اپراتور درب", "کنترل درب آسانسور")],
         "en": [("NICE100+ / NICE1000+", "Elevators", "Integrated control/drive for selected systems"), ("NICE300+ / NICE3000+", "Elevators", "Integrated motion control and drive"), ("NICE900", "Door operator", "Elevator-door control")],
@@ -1177,10 +1138,6 @@ BRAND_MODEL_TABLES.update({
     "hpmont": {
         "fa": [("HD07-S / HD09", "ماشین‌آلات سبک", "درایوهای کوچک و عمومی"), ("HD30 / HD50", "صنعت و ماشین‌آلات", "کنترل برداری برای بارها و توان‌های متنوع"), ("HD5L / MONT72", "آسانسور", "خانواده‌های کنترل و محرکهٔ آسانسور"), ("HD5E", "پله‌برقی", "کنترل یکپارچهٔ پله‌برقی")],
         "en": [("HD07-S / HD09", "Light machinery", "Small general-purpose drives"), ("HD30 / HD50", "Industry and machinery", "Vector control across varied loads and ratings"), ("HD5L / MONT72", "Elevators", "Elevator control and drive families"), ("HD5E", "Escalators", "Integrated escalator control")],
-    },
-    "zilabeg": {
-        "fa": [("ZAdyn4C", "آسانسور", "کنترل سرعت موتور آسانسور"), ("ZAdyn4Bplus", "آسانسور", "نسل/پیکربندی دیگر از خانوادهٔ ZAdyn"), ("ZAdynpro", "آسانسور", "درایو فشرده برای موتورهای سنکرون و آسنکرون")],
-        "en": [("ZAdyn4C", "Elevators", "Elevator motor speed control"), ("ZAdyn4Bplus", "Elevators", "Another generation/configuration in the ZAdyn family"), ("ZAdynpro", "Elevators", "Compact drive for synchronous and asynchronous motors")],
     },
     "growatt": {
         "fa": [("MIN / MIC", "مسکونی", "اینورترهای کوچک متصل به شبکه"), ("MOD / MID", "مسکونی و تجاری سبک", "خانواده‌های سه‌فاز متصل به شبکه"), ("MAX", "تجاری و نیروگاهی", "اینورترهای سه‌فاز توان بالاتر"), ("SPF / SPH / WIT", "مستقل و هیبرید", "مدل‌های دارای باتری یا ذخیره‌ساز؛ بسته به نسخه")],
@@ -1231,11 +1188,14 @@ BRAND_MODEL_TABLES.update({
 BRAND_FAULT_ARTICLE_SETS = {
     "siemens": SIEMENS_ERROR_ARTICLES,
     "delta": DELTA_ERROR_ARTICLES,
+    "danfoss": DANFOSS_ERROR_ARTICLES,
+    "abb": ABB_ERROR_ARTICLES,
     "yaskawa": YASKAWA_ERROR_ARTICLES,
     "schneider": SCHNEIDER_ERROR_ARTICLES,
     "growatt": GROWATT_ERROR_ARTICLES,
     "inovance": INVT_ERROR_ARTICLES,
     "solarx": SOLARX_ERROR_ARTICLES,
+    "kyuma": QMA_ERROR_ARTICLES,
 }
 
 
@@ -1777,8 +1737,8 @@ for _brand in BRANDS:
     _brand["content_en"] = _brand_page_body_html(_brand["slug"], "en")
 
 BRAND_ORDER = {slug: index for index, slug in enumerate((
-    "siemens", "delta", "yaskawa", "ls", "fuji", "danfoss", "abb", "inovance", "sbt",
-    "monarch", "kyuma", "hpmont", "zilabeg", "growatt", "solarx",
+    "siemens", "delta", "yaskawa", "ls", "fuji", "danfoss", "abb", "inovance",
+    "monarch", "kyuma", "hpmont", "growatt", "solarx",
     "voltronic", "sma", "fronius", "huawei", "sungrow", "goodwe", "solis", "sofar", "must",
 ))}
 
@@ -1821,14 +1781,15 @@ ARTICLES = [    {
             <p>اجازه ندهید این مشکل به آسیب‌های گران‌قیمتِ سخت‌افزاری تبدیل شود. کارشناسان ما آماده‌اند تا با تست دقیقِ مسیر تخلیه انرژی، درایو شما را به پایداری بازگردانند.</p>
         """,
         "body_en": """
-            <p>The <strong>OV (Overvoltage)</strong> fault in Delta inverters indicates that the DC bus voltage exceeds the safety threshold. This commonly happens during rapid deceleration or severe grid fluctuations.</p>
-            <h2>Common Causes</h2>
+            <p>An <strong>OV (overvoltage)</strong> indication can mean that a monitored voltage has exceeded the protection range for the installed Delta drive. The exact code, monitored circuit and braking arrangement vary by series; use the full model and its manual before interpreting the message.</p>
+            <h2>Possible causes</h2>
             <ul>
-                <li>Regenerative energy returning to the DC bus without adequate discharge.</li>
-                <li>Defective or open-circuit braking resistor.</li>
-                <li>Damaged internal braking chopper or aged DC bus capacitors.</li>
+                <li>Regenerative energy during deceleration or an overhauling load, where relevant to the application.</li>
+                <li>An input-supply condition outside the permitted range.</li>
+                <li>A braking circuit or voltage-sensing issue on models equipped with those functions.</li>
             </ul>
-            <p>ElectroGold provides advanced diagnostics and repair services for industrial Delta inverters.</p>
+            <h2>Safe next steps</h2>
+            <p>Record the exact drive model and when the alarm occurs. Do not open the inverter, measure the DC bus or change protection settings yourself; the bus may retain hazardous energy after shutdown. A qualified drive technician should compare the code and approved settings with the manual for that model.</p>
         """,
         "author": "تیم فنی الکتروگلد",
         "image_query": "delta inverter repair industrial drive electronics",
@@ -1843,14 +1804,121 @@ ARTICLES = [    {
 ARTICLES[0].update(DELTA_OV_ARTICLE_SOURCE)
 ARTICLES.extend(DELTA_ERROR_ARTICLES)
 ARTICLES.extend(SIEMENS_ERROR_ARTICLES)
+ARTICLES.extend(DANFOSS_ERROR_ARTICLES)
+ARTICLES.extend(ABB_ERROR_ARTICLES)
 ARTICLES.extend(YASKAWA_ERROR_ARTICLES)
 ARTICLES.extend(SCHNEIDER_ERROR_ARTICLES)
 ARTICLES.extend(GROWATT_ERROR_ARTICLES)
 ARTICLES.extend(INVT_ERROR_ARTICLES)
+ARTICLES.extend(QMA_ERROR_ARTICLES)
 ARTICLES.extend(SOLARX_ERROR_ARTICLES)
 ARTICLES.extend(GENERAL_COMPARISON_ARTICLES)
 ARTICLES.append(SOLAR_IGBT_SUMMER_ARTICLE)
 ARTICLES.append(ELEVATOR_INVERTER_LIFECYCLE_ARTICLE)
+for _article in SIEMENS_ERROR_ARTICLES:
+    _article["brands"] = ["siemens"]
+
+# Fault-code guides link to the manufacturer's documentation, not to copied
+# code lists. The note explicitly tells readers to select the exact series and
+# revision because codes and safe procedures are not universal across a brand.
+ERROR_GUIDE_REFERENCES = (
+    ("qma-drive-", "https://usqma.com/en/download-center", "مرکز رسمی دریافت دفترچه‌های QMA", "QMA official download center"),
+    ("danfoss-vlt-", DANFOSS_FC301_302_MANUAL_URL, "راهنمای رسمی VLT AutomationDrive FC 301/302", "VLT AutomationDrive FC 301/302 Operating Guide"),
+    ("abb-drive-", "https://library.abb.com/", "کتابخانهٔ رسمی مستندات ABB", "ABB Library"),
+    ("delta-inverter-", "https://downloadcenter.deltaww.com/en-US/DownloadCenter?CID=06", "مرکز رسمی دریافت دفترچه‌های درایو دلتا", "Delta official download center"),
+    ("siemens-drive-", "https://support.industry.siemens.com/", "پشتیبانی رسمی زیمنس؛ جست‌وجو با مدل کامل درایو", "Siemens Industry Online Support; search by exact drive model"),
+    ("yaskawa-drive-", "https://www.yaskawa.com/drivemanuals", "دفترچه‌های رسمی درایوهای یاسکاوا", "Yaskawa Drive Manuals"),
+    ("schneider-drive-", "https://www.se.com/ww/en/download/", "مرکز رسمی دریافت مستندات اشنایدر الکتریک", "Schneider Electric download center"),
+    ("growatt-solar-", "https://en.growatt.com/support/download", "مرکز رسمی دفترچه‌ها و راهنماهای Growatt", "Growatt official manuals and downloads"),
+    ("invt-drive-", "https://invt.com/manual/p/6.html", "دفترچه‌های رسمی اینوت (INVT)", "INVT official manuals"),
+    ("solarx-", "https://www.solaxpower.com/downloads.html", "دفترچه‌های رسمی SolaX؛ انتخاب بر اساس مدل", "SolaX official downloads; select the exact model"),
+)
+
+def _format_plain_article_body(raw):
+    """Turn legacy plain-text source documents into semantic article sections."""
+    raw = (raw or "").strip()
+    if not raw or re.search(r"<\s*h[23]\b", raw, re.IGNORECASE):
+        return raw
+    if re.search(r"<\s*[a-z][^>]*>", raw, re.IGNORECASE):
+        raw = re.sub(r"<\s*li\b[^>]*>", "• ", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"</\s*li\s*>", "\n", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"<\s*br\s*/?\s*>", "\n", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"</\s*p\s*>\s*<\s*p\b[^>]*>", "\n\n", raw, flags=re.IGNORECASE)
+        raw = re.sub(r"</\s*(?:p|ul|ol|div|blockquote)\s*>", "\n\n", raw, flags=re.IGNORECASE)
+        raw = html.unescape(re.sub(r"<[^>]+>", "", raw)).strip()
+    blocks = [block.strip() for block in re.split(r"\n\s*\n", raw) if block.strip()]
+    rendered = []
+    index = 0
+    heading_words = (
+        "علت", "چرا", "راهکار", "راهنما", "مراحل", "ایمنی", "هشدار", "چه زمانی",
+        "چه اطلاعاتی", "چک‌لیست", "پیشگیری", "نکته", "تست", "منبع", "What ",
+        "Why ", "Possible ", "Safe ", "Safety", "Checks ", "How ",
+    )
+    while index < len(blocks):
+        block = blocks[index]
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if lines and all(re.match(r"^(?:•|▪|-|–)\s+", line) for line in lines):
+            items = "".join(
+                f"<li>{html.escape(re.sub(r'^(?:•|▪|-|–)\s+', '', line))}</li>" for line in lines
+            )
+            rendered.append(f"<ul>{items}</ul>")
+            index += 1
+            continue
+        numbered = [re.match(r"^(?:[0-9۰-۹]+[.)]|[الف-ی][.)])\s+(.+)$", line) for line in lines]
+        if lines and all(numbered):
+            items = "".join(f"<li>{html.escape(match.group(1))}</li>" for match in numbered if match)
+            rendered.append(f"<ol>{items}</ol>")
+            index += 1
+            continue
+        heading = (
+            len(block) <= 140
+            and (block.endswith((":", "؟", "?")) or block.startswith(heading_words))
+            and not block.endswith((".", "!"))
+        )
+        if heading:
+            rendered.append(f"<h2>{html.escape(block.rstrip(':؟? '))}</h2>")
+        else:
+            rendered.append(f"<p>{html.escape(block).replace(chr(10), '<br>')}</p>")
+        index += 1
+    return "\n".join(rendered)
+
+
+def attach_fault_guide_references(records):
+    for record in records:
+        source = next((entry for entry in ERROR_GUIDE_REFERENCES if record["slug"].startswith(entry[0])), None)
+        if source is None:
+            continue
+        prefix, url, label_fa, label_en = source
+        record["body_fa"] = _format_plain_article_body(record.get("body_fa", ""))
+        record["body_en"] = _format_plain_article_body(record.get("body_en", ""))
+        record["article_type"] = "brand_specific"
+        if prefix == "siemens-drive-" and not record.get("brands"):
+            record["brands"] = ["siemens"]
+        services = record.get("services", [])
+        context = "elevator" if "elevator-inverter-repair" in services else "solar" if "solar-inverter-repair" in services else "industrial"
+        href = html.escape(url, quote=True)
+        if context == "elevator":
+            opening_fa = "<p><strong>پیش از بررسی:</strong> معنی کد به مدل و کنترلر آسانسور وابسته است. اگر حرکت غیرعادی است، استفاده را متوقف و سرویسکار مجاز را خبر کنید؛ بررسی برقی یا مکانیکی را خودتان انجام ندهید.</p>"
+            opening_en = "<p><strong>Before troubleshooting:</strong> fault meanings depend on the exact drive and elevator controller. If motion is abnormal, stop using the elevator and contact its qualified service provider; do not attempt electrical or mechanical checks yourself.</p>"
+        elif context == "solar":
+            opening_fa = "<p><strong>پیش از بررسی:</strong> معنی کد به مدل و نوع سامانه وابسته است. کابل‌های پنل ممکن است در روشنایی روز برق‌دار باشند؛ درپوش اینورتر را باز نکنید و کانکتور DC را زیر بار جدا نکنید.</p>"
+            opening_en = "<p><strong>Before troubleshooting:</strong> fault meanings depend on the exact model and system type. PV cables may remain energized in daylight; do not open the inverter or disconnect DC connectors under load.</p>"
+        else:
+            opening_fa = "<p><strong>پیش از بررسی:</strong> معنی کد به سری و نسخهٔ درایو وابسته است. بازکردن دستگاه، اندازه‌گیری برقی یا تغییر پارامترهای حفاظتی را فقط به نیروی واجد صلاحیت و روش ایمنی محل بسپارید.</p>"
+            opening_en = "<p><strong>Before troubleshooting:</strong> fault meanings depend on the drive series and revision. Opening the unit, electrical measurements and protection-setting changes are for qualified personnel following site safety procedures.</p>"
+        if opening_fa not in record.get("body_fa", ""):
+            record["body_fa"] = opening_fa + "\n" + record.get("body_fa", "")
+        if opening_en not in record.get("body_en", ""):
+            record["body_en"] = opening_en + "\n" + record.get("body_en", "")
+        if url not in record.get("body_fa", ""):
+            record["body_fa"] = (record.get("body_fa", "").rstrip() +
+                f'\n<h2>تطبیق با دفترچهٔ رسمی مدل</h2><p>معنی کد، پارامترها و روش آزمون ممکن است بین سری‌ها و نسخه‌ها فرق کند. مدل کامل و کد نمایش‌داده‌شده را با مستندات همان دستگاه تطبیق دهید: <a href="{href}">{label_fa}</a>. این راهنما جایگزین دستورالعمل سازنده نیست.</p>')
+        if url not in record.get("body_en", ""):
+            record["body_en"] = (record.get("body_en", "").rstrip() +
+                f'\n<h2>Confirm the exact model</h2><p>Fault meanings, parameters and test procedures can differ by series and revision. Match the full model and displayed code to the documentation for that unit: <a href="{href}">{label_en}</a>. This guide does not replace the manufacturer instructions.</p>')
+
+
+attach_fault_guide_references(ARTICLES)
 ARTICLE_SLUGS = {record["slug"] for record in ARTICLES}
 MANAGED_ARTICLE_SLUGS = {
     "delta-inverter-ov-overvoltage-error-analysis",
@@ -1873,6 +1941,26 @@ MANAGED_ARTICLE_SLUGS = {
     "siemens-drive-f0020-input-phase-loss",
     "siemens-drive-f0021-output-phase-loss",
     "siemens-drive-f0085-external-fault",
+    "danfoss-vlt-alarm-2-live-zero",
+    "danfoss-vlt-alarm-4-mains-phase-loss",
+    "danfoss-vlt-alarm-7-dc-overvoltage",
+    "danfoss-vlt-alarm-8-dc-undervoltage",
+    "danfoss-vlt-alarm-13-overcurrent",
+    "danfoss-vlt-alarm-14-earth-fault",
+    "danfoss-vlt-alarm-16-short-circuit",
+    "danfoss-vlt-alarm-29-heatsink-temperature",
+    "danfoss-vlt-alarm-33-inrush-fault",
+    "danfoss-vlt-alarm-38-internal-fault",
+    "abb-drive-communication-failure",
+    "abb-drive-dc-bus-overvoltage",
+    "abb-drive-encoder-feedback-fault",
+    "abb-drive-encoder-feedback-loss",
+    "abb-drive-ground-fault",
+    "abb-drive-internal-hardware-fault",
+    "abb-drive-motor-overload",
+    "abb-drive-overcurrent",
+    "abb-drive-overvoltage-diagnosis",
+    "abb-drive-undervoltage",
     "yaskawa-drive-ef-external-fault",
     "yaskawa-drive-gf-ground-fault",
     "yaskawa-drive-lf-output-phase-loss",
@@ -1923,6 +2011,16 @@ MANAGED_ARTICLE_SLUGS = {
     "solarx-overheating-oh",
     "solarx-pv-overvoltage",
     "solarx-pv-undervoltage",
+    "qma-drive-brake-error-be",
+    "qma-drive-communication-error-ce",
+    "qma-drive-encoder-error",
+    "qma-drive-ground-fault-ef",
+    "qma-drive-overcurrent-oc",
+    "qma-drive-overheating-oh",
+    "qma-drive-speed-deviation-sd",
+    "qma-drive-undervoltage-uv",
+    "qma-drive-overvoltage-ov",
+    "qma-drive-phase-loss-pl",
     "huawei-vs-sungrow-solar-inverter-comparison",
     "siemens-sinamics-vs-abb-acs-comparison",
     "delta-vs-invt-industrial-drive-comparison",
@@ -1947,25 +2045,26 @@ for _record in BRANDS:
     _record["image_url"] = BRAND_LOGO_PATHS[_record["slug"]]
 SITE_SETTINGS = [
     {"language": "fa", "site_title": "الکتروگلد", "tagline": "خدمات اینورتر، درایو و خورشیدی",
-     "hero_title": "خدمات اینورتر آسانسور، درایو صنعتی و خورشیدی",
-     "hero_subtitle": "خدمات اینورتر آسانسور، درایوهای صنعتی و نیروگاه‌های خورشیدی و سانورتر؛ با عیب‌یابی دقیق و تست تخصصی.",
-     "meta_description": "خدمات اینورتر آسانسور، درایو صنعتی، نیروگاه خورشیدی و سانورتر در الکتروگلد.",
+      "hero_title": "تعمیر تخصصی اینورتر آسانسور، درایو صنعتی و سانورتر خورشیدی",
+      "hero_subtitle": "خدمات اینورتر آسانسور، درایوهای صنعتی و نیروگاه‌های خورشیدی و سانورتر؛ با عیب‌یابی دقیق و تست تخصصی.",
+      "meta_description": "تعمیر تخصصی اینورتر آسانسور، درایو صنعتی و سانورتر خورشیدی در الکتروگلد؛ عیب‌یابی در سطح قطعه، تست زیر بار و گارانتی خدمات. برای ثبت درخواست تماس بگیرید.",
         "phone": "02140228578", "mobile": "09998703705", "email": "info@electrogold.ir",
-        "address": "تهران، پاسداران، میدان فرخی یزدی، پلاک ۶، واحد ۶", "city": "تهران", "org_name": "الکتروگلد",
+         "address": "تهران، پاسداران، میدان فرخی یزدی، پلاک ۸، واحد ۶", "city": "تهران", "org_name": "الکتروگلد",
       "opening_hours_text": "شنبه تا پنجشنبه 8 الی 18"},
     {"language": "en", "site_title": "ElectroGold", "tagline": "Inverter, drive and solar services",
      "hero_title": "Elevator, industrial drive and solar inverter services",
      "hero_subtitle": "Elevator inverters, industrial drives, solar plants and inverters—with precise diagnostics and specialist testing.",
      "meta_description": "Elevator inverter, industrial drive and solar inverter services from ElectroGold.",
         "phone": "02140228578", "mobile": "09998703705", "email": "info@electrogold.ir",
-        "address": "Unit 6, No. 6, Farrokhi Yazdi Square, Pasdaran, Tehran, Iran", "city": "Tehran", "org_name": "ElectroGold",
+         "address": "Unit 6, No. 8, Farrokhi Yazdi Square, Pasdaran, Tehran, Iran", "city": "Tehran", "org_name": "ElectroGold",
       "opening_hours_text": "Sat–Thu, 8:00–18:00"},
 ]
 
 PAGE_SEO = [
-    {"page": "home", "focus_keyword_fa": "خدمات تعمیر درایو", "focus_keyword_en": "drive repair services",
-     "seo_title_fa": "خدمات اینورتر، درایو و خورشیدی | الکتروگلد",
-     "seo_title_en": "Inverter, Drive & Solar Services | ElectroGold"},
+    {"page": "home", "focus_keyword_fa": "تعمیر اینورتر آسانسور", "focus_keyword_en": "drive repair services",
+      "seo_title_fa": "تعمیر اینورتر آسانسور، صنعتی و خورشیدی | الکتروگلد",
+      "seo_description_fa": "تعمیر تخصصی اینورتر آسانسور، درایو صنعتی و سانورتر خورشیدی در الکتروگلد؛ عیب‌یابی در سطح قطعه، تست زیر بار و گارانتی خدمات. برای ثبت درخواست تماس بگیرید.",
+      "seo_title_en": "Inverter, Drive & Solar Services | ElectroGold"},
     {"page": "services", "focus_keyword_fa": "خدمات تعمیر درایو", "focus_keyword_en": "drive repair services",
      "seo_title_fa": "خدمات اینورتر آسانسور، درایو صنعتی و خورشیدی | الکتروگلد",
      "seo_title_en": "Elevator, Industrial Drive & Solar Services | ElectroGold",
@@ -2011,9 +2110,9 @@ FAQS = [
      "question_en": "Can you repair the device on-site, or should I send it to your workshop?",
      "answer_en": "Depending on the device, the fault, and the site conditions, we can repair it at your location or inspect and repair it at ElectroGold's workshop. Share the device type, brand and model, a description of the issue, and your location so our team can coordinate the suitable option with you."},
     {"home": True, "question_fa": "چه برندهایی را تعمیر می‌کنید؟",
-      "answer_fa": "الکتروگلد انواع درایو و اینورتر صنعتی، آسانسوری و خورشیدی را می‌پذیرد. برندهای درج‌شده در فهرست خدمات عبارت‌اند از:\n\nاینورترهای آسانسوری: Siemens (زیمنس)، Delta (دلتا)، Yaskawa (یاسکاوا)، LS (ال‌اس)، Fuji (فوجی)، Danfoss (دانفوس)، ABB (ای‌بی‌بی)، INVT (اینووت)، SBT (اس‌بی‌تی)، Monarch (مونارک)، QMA، HPMont (اچ‌پی‌مونت) و ZIEHL-ABEGG (زیل‌آبگ).\n\nدرایوهای صنعتی: Siemens، Schneider (اشنایدر)، Danfoss، ABB، LS، Fuji و Inovance (اینوونس).\n\nاینورترهای خورشیدی: Growatt (گراوات)، SolaX Power (سولاکس)، Voltronic (ولترونیک)، SMA، Fronius (فرونیوس)، Huawei (هواوی)، Sungrow (سانگرو)، ABB، GoodWe (گودوی)، Solis (سولیس)، Sofar (سوفار) و MUST (ماست). اصطلاح «سانورتر» فقط برای مدل‌هایی به‌کار می‌رود که از این نوع هستند.\n\nپذیرش نهایی به مدل دستگاه و امکان بررسی فنی آن بستگی دارد. برای اطمینان از پوشش مدل خود، نام برند و مدل دقیق را هنگام تماس اعلام کنید.",
+       "answer_fa": "الکتروگلد انواع درایو و اینورتر صنعتی، آسانسوری و خورشیدی را می‌پذیرد. برندهای درج‌شده در فهرست خدمات عبارت‌اند از:\n\nاینورترهای آسانسوری: Siemens (زیمنس)، Delta (دلتا)، Yaskawa (یاسکاوا)، LS (ال‌اس)، Fuji (فوجی)، Danfoss (دانفوس)، ABB (ای‌بی‌بی)، INVT (اینووت)، Monarch (مونارک)، QMA، HPMont (اچ‌پی‌مونت).\n\nدرایوهای صنعتی: Siemens، Schneider (اشنایدر)، Danfoss، ABB، LS، Fuji و Inovance (اینوونس).\n\nاینورترهای خورشیدی: Growatt (گراوات)، SolaX Power (سولاکس)، Voltronic (ولترونیک)، SMA، Fronius (فرونیوس)، Huawei (هواوی)، Sungrow (سانگرو)، ABB، GoodWe (گودوی)، Solis (سولیس)، Sofar (سوفار) و MUST (ماست). اصطلاح «سانورتر» فقط برای مدل‌هایی به‌کار می‌رود که از این نوع هستند.\n\nپذیرش نهایی به مدل دستگاه و امکان بررسی فنی آن بستگی دارد. برای اطمینان از پوشش مدل خود، نام برند و مدل دقیق را هنگام تماس اعلام کنید.",
      "question_en": "Which brands do you repair?",
-      "answer_en": "ElectroGold accepts industrial, elevator, and solar inverters. Supported elevator-drive brands include Siemens, Delta, Yaskawa, LS, Fuji, Danfoss, ABB, INVT, SBT, Monarch, QMA, HPMont, and ZIEHL-ABEGG. Industrial-drive brands include Siemens, Schneider, Danfoss, ABB, LS, Fuji, and Inovance. Supported solar inverter brands include Growatt, SolaX Power, Voltronic, SMA, Fronius, Huawei, Sungrow, ABB, GoodWe, Solis, Sofar, and MUST. The term 'sanverter' applies only to models of that type. Acceptance depends on the exact model and whether it can be technically assessed; please provide the brand and model when you contact us."},
+       "answer_en": "ElectroGold accepts industrial, elevator, and solar inverters. Supported elevator-drive brands include Siemens, Delta, Yaskawa, LS, Fuji, Danfoss, ABB, INVT, Monarch, QMA and HPMont. Industrial-drive brands include Siemens, Schneider, Danfoss, ABB, LS, Fuji, and Inovance. Supported solar inverter brands include Growatt, SolaX Power, Voltronic, SMA, Fronius, Huawei, Sungrow, ABB, GoodWe, Solis, Sofar, and MUST. The term 'sanverter' applies only to models of that type. Acceptance depends on the exact model and whether it can be technically assessed; please provide the brand and model when you contact us."},
     {"home": True, "question_fa": "چطور می‌توانم دستگاه را برای تعمیر به الکتروگلد تحویل بدهم؟",
      "answer_fa": "هر روشی برایتان راحت‌تر است، همان را انتخاب کنید: دستگاه را برای ما ارسال کنید، حضوری تحویل دهید یا با ما هماهنگ کنید تا برای تحویل‌گرفتن آن به محل شما بیاییم. کافی است پیش از ارسال یا درخواست جمع‌آوری، با ما تماس بگیرید و شهر، نشانی و مشخصات دستگاه را بگویید تا روش و زمان تحویل و هزینهٔ احتمالی هماهنگ شود. بعد از پذیرش دستگاه، نتیجهٔ عیب‌یابی و برآورد هزینه را پیش از شروع تعمیر به شما اعلام می‌کنیم.",
      "question_en": "How can I get my device to ElectroGold for repair?",
@@ -2023,13 +2122,53 @@ FAQS = [
      "question_en": "What information should I provide about my device?",
      "answer_en": "To help our technicians guide you, please provide the device type, brand and model, a clear photo of its rating plate, any error code, and a brief description of when and under what conditions the problem occurs, if available. You do not need to have every detail; whatever information you can provide will help us get started."},
     {"service": "elevator-inverter-repair", "question_fa": "علائم خرابی اینورتر آسانسور چیست؟",
-     "answer_fa": "توقف ناگهانی کابین، تکان هنگام حرکت یا توقف، نمایش کد خطا روی درایو و صدای غیرعادی موتور از رایج‌ترین علائم هستند.",
-     "question_en": "What are the signs of a failing elevator inverter?",
-     "answer_en": "Sudden stops, jerky starts or stops, fault codes on the drive display and unusual motor noise are the most common signs."},
+      "answer_fa": "لرزش یا تکان غیرمعمول، توقف یا حرکت نامنظم، نمایش مکرر کد خطا و پاسخ‌ندادن به فرمان‌ها می‌تواند نیاز به بررسی را نشان دهد. این علائم همیشه به معنی خرابی خود اینورتر نیست و باید همراه با وضعیت موتور، انکودر، ترمز و تابلو کنترل بررسی شود.",
+      "question_en": "What are the signs of a failing elevator inverter?",
+      "answer_en": "Unusual vibration or jolting, irregular starts or stops, recurring fault codes and failure to respond to commands can indicate a problem. They do not always mean the inverter itself has failed; the motor, encoder, brake and controller may also need checking."},
+    {"service": "elevator-inverter-repair", "question_fa": "هزینه تعمیر اینورتر آسانسور چطور مشخص می‌شود؟",
+      "answer_fa": "هزینه پس از بررسی مدل دستگاه و عیب‌یابی اعلام می‌شود؛ نوع خرابی و قطعات موردنیاز بر برآورد اثر دارند. پیش از شروع تعمیر، هزینه و زمان تقریبی را شفاف می‌گوییم و کار فقط پس از تأیید شما آغاز می‌شود.",
+      "question_en": "How is the cost of elevator-inverter repair determined?",
+      "answer_en": "The estimate depends on the exact model, diagnosed fault and any required parts. We explain the expected cost and timing before starting; work begins only after your approval."},
+    {"service": "elevator-inverter-repair", "question_fa": "برای بررسی اینورتر آسانسور چه اطلاعاتی بفرستم؟",
+      "answer_fa": "اگر در دسترس دارید، برند و مدل، عکس پلاک دستگاه، کد خطا و توضیح کوتاهی از زمان بروز مشکل—مثلاً هنگام شروع حرکت یا توقف—را بفرستید. لازم نیست تابلو را باز کنید یا تنظیمات را تغییر دهید.",
+      "question_en": "What information should I send for an elevator-inverter inspection?",
+      "answer_en": "If available, send the brand and model, a photo of the nameplate, the displayed fault code and when the issue occurs, such as at startup or stopping. Do not open the cabinet or change settings."},
+    {"service": "elevator-inverter-repair", "question_fa": "آیا اینورتر آسانسور همیشه قابل تعمیر است؟",
+      "answer_fa": "امکان تعمیر به مدل، شدت آسیب، دسترسی به قطعه و نتیجه تست بستگی دارد. بعد از بررسی، گزینه‌های ممکن و هزینه را اعلام می‌کنیم؛ اگر تعمیر مطمئن یا مقرون‌به‌صرفه نباشد، این موضوع پیش از انجام کار توضیح داده می‌شود.",
+      "question_en": "Can every elevator inverter be repaired?",
+      "answer_en": "Repairability depends on the model, extent of damage, parts availability and test results. We explain the available options and estimate after inspection; if repair is not a suitable option, we say so before any work."},
+    {"service": "industrial-inverter-repair", "question_fa": "چه خرابی‌هایی در درایو صنعتی بررسی می‌شود؟",
+      "answer_fa": "بسته به مدل، خطاهای بخش قدرت و کنترل، اضافه‌جریان یا اضافه‌ولتاژ، داغ‌شدن، اختلال تغذیه و مشکلات ارتباطی بررسی می‌شوند. کد خطا به‌تنهایی تشخیص قطعی نیست؛ شرایط بار، موتور و زمان بروز خطا هم اهمیت دارد.",
+      "question_en": "What industrial-drive faults can be inspected?",
+      "answer_en": "Depending on the model, diagnostics can cover power and control faults, overcurrent or overvoltage, overheating, power-supply issues and communication problems. A code alone is not a diagnosis; load, motor and fault timing also matter."},
+    {"service": "industrial-inverter-repair", "question_fa": "برای عیب‌یابی درایو صنعتی چه اطلاعاتی لازم است؟",
+      "answer_fa": "برند و مدل دقیق، توان درج‌شده روی پلاک، کد خطا، نوع کاربرد و شرایطی که خطا رخ می‌دهد را بفرستید. اگر اطلاعات موتور یا تغییرات اخیر خط تولید را دارید، گفتن آن‌ها هم به بررسی کمک می‌کند؛ نیازی به بازکردن تابلو نیست.",
+      "question_en": "What information is useful for industrial-drive diagnostics?",
+      "answer_en": "Share the exact brand and model, nameplate rating, fault code, application and conditions when the issue occurs. Motor details or recent process changes can also help. You do not need to open the panel."},
+    {"service": "industrial-inverter-repair", "question_fa": "هزینه و زمان تعمیر درایو صنعتی چه زمانی اعلام می‌شود؟",
+      "answer_fa": "پس از دریافت اطلاعات دستگاه و بررسی فنی، علت خرابی و برآورد هزینه و زمان را اعلام می‌کنیم. زمان نهایی به مدل، نوع خرابی و موجودبودن قطعات بستگی دارد و تعمیر بدون تأیید شما شروع نمی‌شود.",
+      "question_en": "When will I receive a cost and timing estimate for an industrial drive?",
+      "answer_en": "After we identify the unit and complete an initial technical assessment, we share the fault findings and an estimate. Final timing depends on the model, fault and parts availability; repair does not start without your approval."},
+    {"service": "industrial-inverter-repair", "question_fa": "آیا درایو صنعتی بعد از تعمیر تست می‌شود؟",
+      "answer_fa": "بله. پس از تعمیر، عملکرد دستگاه با توجه به مدل و شرایط آزمون قابل‌اجرا بررسی می‌شود. نوع تست و نتیجه بررسی در زمان تحویل توضیح داده خواهد شد.",
+      "question_en": "Is an industrial drive tested after repair?",
+      "answer_en": "Yes. After repair, the drive is functionally checked using a test approach appropriate to its model and the available test conditions. The test and its result are explained at handover."},
     {"service": "solar-inverter-repair", "question_fa": "چرا سانورتر گرووات به شبکه وصل نمی‌شود؟",
-     "answer_fa": "ولتاژ یا فرکانس خارج از محدوده شبکه، خرابی رله خروجی یا مشکل عایقی پنل‌ها از دلایل رایج است که با عیب‌یابی مشخص می‌شود.",
-     "question_en": "Why won't my Growatt inverter connect to the grid?",
-     "answer_en": "Out-of-range grid voltage or frequency, a failed output relay or panel insulation faults are common causes, found during diagnostics."},
+      "answer_fa": "علت می‌تواند به وضعیت شبکه، سیم‌کشی و حفاظت‌ها، تنظیمات یا خود دستگاه مربوط باشد و به مدل و کد دقیق وابسته است. کد خطا را همراه با مدل و زمان بروز آن ارسال کنید؛ از روی یک کد نمی‌توان علت را قطعی دانست.",
+      "question_en": "Why won't my Growatt inverter connect to the grid?",
+      "answer_en": "The cause may involve grid conditions, wiring or protection, settings, or the inverter itself, and depends on the exact model and code. Share the model and when the fault occurs; a code alone cannot confirm the cause."},
+    {"service": "solar-inverter-repair", "question_fa": "برای عیب‌یابی اینورتر خورشیدی چه اطلاعاتی بفرستم؟",
+      "answer_fa": "برند و مدل، نوع دستگاه (متصل به شبکه، هیبرید یا مستقل)، کد خطا و زمان بروز آن را بفرستید. اگر به‌راحتی در دسترس است، تصویر پیام خطا یا گزارش مانیتورینگ هم کمک می‌کند؛ رمز حساب مانیتورینگ یا اطلاعات ورود را ارسال نکنید.",
+      "question_en": "What information should I send about a solar inverter fault?",
+      "answer_en": "Share the brand and model, inverter type (grid-tied, hybrid or off-grid), fault code and when it appears. A screenshot of the alert or monitoring report can help if readily available; never send monitoring passwords or login details."},
+    {"service": "solar-inverter-repair", "question_fa": "آیا افت تولید نیروگاه همیشه از اینورتر است؟",
+      "answer_fa": "خیر. وضعیت پنل‌ها، سایه، کابل‌کشی، شرایط آب‌وهوا و شبکه هم می‌تواند روی تولید اثر بگذارد. بررسی کدها و داده‌های دستگاه کمک می‌کند مشخص شود آیا ایراد به اینورتر مربوط است یا بخش دیگری از سامانه نیاز به بررسی دارد.",
+      "question_en": "Is low solar-plant output always caused by the inverter?",
+      "answer_en": "No. Panel condition, shading, cabling, weather and grid conditions can also affect output. Reviewing inverter alerts and available operating data helps determine whether the inverter or another part of the system needs attention."},
+    {"service": "solar-inverter-repair", "question_fa": "بازکردن اینورتر خورشیدی برای بررسی بی‌خطر است؟",
+      "answer_fa": "خیر. بخش DC سامانه خورشیدی می‌تواند حتی پس از خاموش‌کردن دستگاه خطرناک باشد. درپوش را باز نکنید و کابل‌ها را لمس نکنید؛ بررسی و اندازه‌گیری باید توسط فرد متخصص و با رعایت دستورالعمل سازنده انجام شود.",
+      "question_en": "Is it safe to open a solar inverter for inspection?",
+      "answer_en": "No. The DC side of a solar system can remain hazardous even after shutdown. Do not open the enclosure or touch cables; inspection and measurements should be performed by a qualified technician following the manufacturer's instructions."},
 ]
 
 
@@ -2168,7 +2307,7 @@ class Command(BaseCommand):
         from apps.content.models import Service
         names = ("category", "title_fa", "title_en", "summary_fa", "summary_en", "body_fa", "body_en",
                  "seo_title_fa", "seo_title_en", "seo_description_fa", "seo_description_en",
-                 "focus_keyword_fa", "focus_keyword_en")
+                 "focus_keyword_fa", "focus_keyword_en", "image_alt_fa", "image_alt_en")
         # The public service catalogue is explicitly curated in SERVICES. Keep
         # its names, summaries and order aligned with that list on existing
         # databases too; longer editorial body/SEO fields remain editor-owned.
@@ -2180,9 +2319,11 @@ class Command(BaseCommand):
             sync_fields = catalogue_fields
             if r["slug"] in {"elevator-inverter-repair", "industrial-inverter-repair", "solar-inverter-repair"}:
                 # These service pages' long-form copy was supplied as approved
-                # Word documents, so keep their bodies and SEO fields synced.
+                # editorial copy is maintained here, so keep both languages,
+                # their SEO fields, and image descriptions in sync.
                 sync_fields += ("body_fa", "body_en", "seo_title_fa", "seo_title_en",
-                                "seo_description_fa", "seo_description_en")
+                                "seo_description_fa", "seo_description_en", "focus_keyword_fa",
+                                "focus_keyword_en", "image_alt_fa", "image_alt_en")
             changed = []
             for field in sync_fields:
                 value = i if field == "ordering" else True if field == "published" else r[field]
@@ -2206,7 +2347,7 @@ class Command(BaseCommand):
             # Keep the short repair summaries synced on existing listings too;
             # ordinary seed upserts otherwise preserve already-filled copy.
             sync_fields = ("category", "description_fa", "description_en", "content_fa", "content_en")
-            if r["slug"] in {"kyuma", "inovance", "solarx", "zilabeg"}:
+            if r["slug"] in {"kyuma", "inovance", "solarx"}:
                 # Corrected or clarified brand names must replace former
                 # spellings in existing records too.
                 sync_fields = names
@@ -2239,6 +2380,12 @@ class Command(BaseCommand):
                 if retired_welding_service:
                     b.services.remove(retired_welding_service)
         Brand.objects.exclude(slug__in=[r["slug"] for r in BRANDS]).update(published=False)
+        # Ziehl-Abegg has been removed from the catalogue entirely; delete its
+        # record and associated many-to-many links rather than leaving an orphan.
+        Brand.objects.filter(slug="zilabeg").delete()
+        # SBT has been removed from the catalogue entirely; delete its record
+        # and the associated many-to-many links rather than leaving an orphan.
+        Brand.objects.filter(slug="sbt").delete()
 
     def seed_articles(self, images):
         from datetime import timedelta
@@ -2253,6 +2400,19 @@ class Command(BaseCommand):
                 "article_type": r.get("article_type", "brand_specific" if r.get("brands") else "general"),
                 "published_at": timezone.now() - timedelta(days=r.get("published_days_ago", i)),
                 "schema_type": "BlogPosting"})
+            if r.get("article_type") == "brand_specific":
+                # The manufacturer fault guides are source-authored and safety-
+                # reviewed as a set. Keep their copy and SEO fields in sync on
+                # deployment so corrections do not remain stranded in seed data.
+                # Editorial changes to these guides should be made in their
+                # source records; publication state and scheduling remain admin-owned.
+                source_fields = (*names, "article_type")
+                changed_copy = [field for field in source_fields
+                                if field in r and getattr(a, field) != r[field]]
+                for field in changed_copy:
+                    setattr(a, field, r[field])
+                if changed_copy:
+                    a.save(update_fields=changed_copy)
             refreshed_image = article_image_path(r)
             if refreshed_image and (
                 self.fresh or self.refresh_images
@@ -2313,7 +2473,9 @@ class Command(BaseCommand):
             if changed:
                 setting.save(update_fields=changed)
         GlobalSeoSetting.load()
-        self.upsert(GlobalSeoSetting, {"pk": 1}, {"org_schema_name": "ElectroGold"})
+        self.upsert(GlobalSeoSetting, {"pk": 1}, {
+            "org_schema_name": "ElectroGold", "canonical_host": "https://electrogold.ir",
+        })
         for r in PAGE_SEO:
             page = self.upsert(PageSeo, {"page": r["page"]}, {k: v for k, v in r.items() if k != "page"})
             if r["page"] == "services":
@@ -2327,7 +2489,7 @@ class Command(BaseCommand):
                 if changed:
                     page.save(update_fields=changed)
             elif r["page"] == "home":
-                fields = ("seo_title_fa", "seo_title_en")
+                fields = ("seo_title_fa", "seo_title_en", "seo_description_fa", "focus_keyword_fa")
                 changed = [field for field in fields if getattr(page, field) != r[field]]
                 for field in changed:
                     setattr(page, field, r[field])
@@ -2346,12 +2508,15 @@ class Command(BaseCommand):
                 "چه برندهایی را تعمیر می‌کنید؟",
                 "چطور می‌توانم دستگاه را برای تعمیر به الکتروگلد تحویل بدهم؟",
                 "برای بررسی دستگاه چه اطلاعاتی بفرستم؟",
+            } or r.get("service") in {
+                "elevator-inverter-repair", "industrial-inverter-repair", "solar-inverter-repair",
             }:
                 canonical_values = {
                     "answer_fa": r["answer_fa"],
                     "question_en": r["question_en"],
                     "answer_en": r["answer_en"],
                     "show_on_home": r.get("home", False),
+                    "service": service,
                     "ordering": i,
                 }
                 corrected_fields = [field for field, value in canonical_values.items()
@@ -2375,6 +2540,8 @@ class Command(BaseCommand):
             question_fa__in=(
                 "در خرابی اضطراری اینورتر چه اقدامی انجام دهم؟",
                 "برای خرابی اضطراری آسانسور چه کنم؟",
+                "اینورتر چه برندهایی را تعمیر می‌کنید؟",
+                "چه برندها و انواعی از درایو را تعمیر می‌کنید؟",
             )
         ).update(published=False)
 

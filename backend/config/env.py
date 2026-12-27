@@ -106,6 +106,15 @@ class Settings(BaseSettings):
     # a hosts entry instead.
     TELEGRAM_BASE_URL: str = "https://api.telegram.org"
 
+    # -- Bale inquiry notifications --------------------------------------
+
+    # Website requests are sent to this fixed staff chat. The owner must first
+    # open the Bale bot and send /start, or add it to a private staff group.
+    BALE_BOT_TOKEN: str = ""
+    BALE_CHAT_ID: str = ""
+    BALE_WEBHOOK_SECRET: str = ""
+    BALE_TIMEOUT: int = Field(default=8, gt=0)
+
     # -- Kavenegar SMS ---------------------------------------------------
 
     # Keep the API key server-side; it must never reach the frontend. A blank
