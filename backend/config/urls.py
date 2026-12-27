@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from apps.common.upload_center import upload_center, upload_center_file
 from apps.content.admin_views import content_backups
 
 def health(request): return JsonResponse({'status': 'ok'})
@@ -38,6 +39,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/health/', health),
     path('api/version/', version),
+    path('api/upload-center/', upload_center),
+    path('api/upload-center/<str:name>', upload_center_file),
     path('api/token/', TokenObtainPairView.as_view()),
     path('api/token/refresh/', TokenRefreshView.as_view()),
     path('api/users/', include('apps.users.urls')),
